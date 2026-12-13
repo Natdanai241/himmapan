@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>ตำนานทัพหิมพานต์ — Himmapan: Legion of Legends</title>
+<meta name="description" content="เกมการ์ดแฟนตาซีแห่งป่าหิมพานต์ รวบรวมทัพสัตว์ในตำนาน ปราบอสูรร้าย และช่วงชิงความเป็นหนึ่ง">
+<meta name="theme-color" content="#0b2a24">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#d8ab45;--gold2:#f6d27a;--iv:#f7ecd4;--glow:#8ff5dc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#061a15;color:var(--iv);font-family:'Sarabun',system-ui,sans-serif;touch-action:manipulation}
+#bg{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+#app{position:fixed;inset:0;z-index:1}
+#dice{position:fixed;inset:0;z-index:15;pointer-events:none}
+#ov{position:fixed;inset:0;z-index:20;pointer-events:none}
+#pr{position:fixed;inset:0;z-index:22;pointer-events:none}
+#ov>*,#pr>*{pointer-events:auto}
+button{font:inherit;cursor:pointer;color:inherit}
+input{font:inherit}
+.btn{background:linear-gradient(180deg,#f6d886,#b9862c);color:#2a1606;border:1px solid #fff3c4;border-radius:999px;padding:.55em 1.2em;font-weight:800;box-shadow:0 3px 0 #6b4512,0 0 14px #d8ab4544;white-space:nowrap;transition:transform .1s,filter .15s}
+.btn.alt{background:linear-gradient(180deg,#1b7a6e,#0c4a44);color:var(--iv);border-color:#7fe6d2;box-shadow:0 3px 0 #06302b}
+.btn.pur{background:linear-gradient(180deg,#7446ad,#3a1f5c);color:#fff;border-color:#c9a8ff;box-shadow:0 3px 0 #1d0e33}
+.btn.red{background:linear-gradient(180deg,#d4573f,#7e2318);color:#fff;border-color:#ffb3a3;box-shadow:0 3px 0 #3f0f09}
+.btn.sm{padding:.35em .8em;font-size:.88em}
+.btn:disabled{filter:grayscale(.85) brightness(.55);cursor:not-allowed}
+.btn:active:not(:disabled){transform:translateY(2px)}
+.btn:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.scr{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 14px 24px;gap:14px}
+.panel{background:linear-gradient(160deg,#10372ee6,#25133ee6);border:1px solid #d8ab4588;border-radius:18px;padding:16px;box-shadow:0 10px 40px #0008,inset 0 0 30px #8ff5dc11;width:min(560px,100%)}
+.panel h2{margin:.1em 0 .5em;color:var(--gold2);font-family:'Chonburi',serif;font-weight:400;text-align:center}
+.logo{text-align:center;margin-top:2vh}
+.logo .th{font-family:'Chonburi',serif;font-size:clamp(30px,8vw,58px);background:linear-gradient(180deg,#fff6cf,#f0c654 45%,#9a6a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px #000a);line-height:1.25}
+.logo .en{letter-spacing:.35em;font-size:clamp(10px,2.6vw,15px);color:#9fe8d6;margin-top:2px}
+.logo .tag{margin-top:8px;color:#e9dcc0;opacity:.85;font-size:clamp(12px,3.2vw,16px)}
+.mbtns{display:flex;flex-direction:column;gap:12px;width:min(340px,90vw)}
+.mbtns .btn{font-size:1.1em;padding:.75em}
+.fan{display:flex;justify-content:center;margin:6px 0 4px;--cw:min(28vw,140px)}
+.fan .card{margin:0 -12px;cursor:pointer;transition:transform .2s}
+.fan .card:nth-child(1){transform:rotate(-10deg) translateY(12px)}
+.fan .card:nth-child(3){transform:rotate(10deg) translateY(12px)}
+.fan .card:nth-child(2){z-index:2;transform:translateY(-4px)}
+.fan .card:hover{transform:translateY(-10px) scale(1.04);z-index:4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.seg button{background:#0007;border:1px solid #d8ab4566;border-radius:10px;padding:.45em .9em;color:var(--iv)}
+.seg button.on{background:linear-gradient(180deg,#f6d886,#b9862c);color:#2a1606;font-weight:800}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{color:var(--gold2);font-weight:700}
+.field input{background:#0009;border:1px solid #d8ab4588;border-radius:10px;padding:.6em .8em;color:var(--iv);font-size:1.05em}
+.field input:focus{outline:2px solid var(--glow);border-color:var(--glow)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;width:min(680px,100%)}
+.mode{background:linear-gradient(160deg,#0f4a3d,#2b1548);border:1px solid #d8ab45aa;border-radius:18px;padding:18px;text-align:center;cursor:pointer;box-shadow:0 8px 30px #0008;transition:transform .15s,box-shadow .15s}
+.mode:hover{transform:translateY(-3px);box-shadow:0 12px 34px #000b,0 0 18px #f6d27a44}
+.mode .ic{font-size:44px}
+.mode h3{margin:.3em 0;color:var(--gold2);font-family:'Chonburi',serif;font-weight:400}
+.mode p{margin:0;opacity:.85;font-size:.92em}
+.code{font-family:'Chonburi',serif;font-size:42px;letter-spacing:.25em;color:var(--gold2);text-align:center;text-shadow:0 0 18px #f6d27a66}
+.plist{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.plist .pi{display:flex;align-items:center;gap:8px;background:#0006;border:1px solid #ffffff22;border-radius:10px;padding:.45em .7em}
+.plist .pi b{flex:1}
+.note{font-size:.85em;opacity:.8;line-height:1.5}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tabs button{background:#0008;border:1px solid #d8ab4566;border-radius:999px;padding:.35em .9em;color:var(--iv)}
+.tabs button.on{background:var(--gold);color:#241405;font-weight:800}
+.grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;--cw:min(44vw,170px);width:100%;max-width:1100px}
+.gi{cursor:pointer;transition:transform .15s}
+.gi:hover{transform:translateY(-4px)}
+.back{position:fixed;left:10px;top:max(10px,env(safe-area-inset-top));z-index:3}
+/* CARD */
+.card{--w:var(--cw,90px);width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.075);position:relative;flex:none;overflow:hidden;background:linear-gradient(160deg,#2b1846,#0d2e2a 60%,#1a0f2a);border:max(1.5px,calc(var(--w)*.022)) solid var(--gold);box-shadow:0 0 0 1px #3b2708 inset,0 4px 10px #0009,0 0 calc(var(--w)*.1) var(--cc,#d8ab4588);color:var(--iv);font-size:calc(var(--w)*.075);line-height:1.22;user-select:none;-webkit-user-select:none}
+.card::after{content:'';position:absolute;left:50%;top:-1px;width:34%;height:5%;transform:translateX(-50%);background:linear-gradient(180deg,#fff0b5,var(--gold));clip-path:polygon(0 0,100% 0,62% 100%,50% 55%,38% 100%);z-index:3}
+.card .cart{position:absolute;left:5%;right:5%;top:14%;height:47%;border-radius:4px;overflow:hidden;border:1px solid #f6d27a99;background:#000}
+.card .cart svg{width:100%;height:100%;display:block}
+.card .cname{position:absolute;left:4%;right:4%;top:3.5%;height:10%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:1.08em;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.card .ctype{position:absolute;left:5%;right:5%;top:62%;height:7%;display:flex;align-items:center;justify-content:center;font-size:.9em;font-weight:700;color:#1d1206;background:linear-gradient(90deg,#c99633,#f6d886,#c99633);border-radius:2px;white-space:nowrap;overflow:hidden}
+.card .ctext{position:absolute;left:5%;right:5%;top:70%;bottom:3.5%;font-size:.92em;background:linear-gradient(180deg,#fbf3df,#efe0bd);color:#2a1a0a;border-radius:3px;padding:3% 4%;overflow:hidden}
+.card .ctext i{display:block;color:#6a4a2a;margin-top:2px;font-size:.9em}
+.card .cbadge{position:absolute;left:7%;top:16%;width:19%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:1px solid #fff9;color:#fff;z-index:2;box-shadow:0 1px 4px #000a}
+.card .cbadge svg{width:70%;height:70%}
+.card .req{position:absolute;right:7%;top:16%;padding:0 6%;height:10%;border-radius:999px;background:#120a1ccc;border:1px solid var(--gold);color:var(--gold2);font-weight:800;display:grid;place-items:center;z-index:2;font-size:1.1em}
+.card .req.mon{background:#3a0a0acc;border-color:#ff8a6a;color:#ffd0b0}
+.card.mini{font-size:calc(var(--w)*.115)}
+.card.mini .cart{top:4%;bottom:22%;height:auto;left:4%;right:4%}
+.card.mini .cname{top:auto;bottom:2%;height:19%;font-size:.95em;white-space:normal;line-height:1.05}
+.card.mini .ctext,.card.mini .ctype{display:none}
+.card.mini .cbadge{top:6%;left:6%;width:26%}
+.card.mini .req{top:6%;right:6%;height:15%;font-size:.95em}
+.card.t-item{--cc:#e8c35a88}
+.card.t-item.cursed{--cc:#d0303a;border-color:#a8323a;background:linear-gradient(160deg,#3a0f18,#160a12)}
+.card.t-magic{--cc:#a86cff88;background:linear-gradient(160deg,#3a1c6a,#120a2a)}
+.card.t-mod{--cc:#36d3c988;background:linear-gradient(160deg,#0f4d52,#0a1f2a)}
+.card.t-chal{--cc:#ff6a4a88;background:linear-gradient(160deg,#5a1a12,#1a0a0a)}
+.card.t-monster{--cc:#ff4a3a88;border-color:#b3863a;background:linear-gradient(160deg,#3a0f1a,#0a0a12)}
+.card.t-leader{--cc:#fff1a8;border-color:#f6d27a;background:linear-gradient(160deg,#4a2a0a,#2b1546)}
+.card .citem{position:absolute;right:3%;bottom:20%;width:36%;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--gold2);background:#000;overflow:hidden;z-index:3;box-shadow:0 0 6px #000}
+.card .citem.cur{border-color:#ff5a5a}
+.card .citem svg{width:100%;height:100%}
+.card .cused{position:absolute;left:0;right:0;top:40%;text-align:center;background:#000a;font-weight:800;color:#ffe0a0;font-size:.85em;z-index:4}
+.tw{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.ci{display:inline-block;vertical-align:-2px}
+/* GAME */
+.game{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"top" "opps" "board" "mine" "act" "hand";gap:4px;padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));--hw:min(21vw,13.5dvh,112px);--pw:min(14vw,9.5dvh,84px);--mw:min(24vw,16dvh,126px)}
+.topbar{grid-area:top;display:flex;align-items:center;gap:5px;min-width:0}
+.topbar .tt{font-family:'Chonburi',serif;font-size:14px;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.ib{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid #d8ab4588;background:#0009;display:grid;place-items:center;font-size:16px}
+.ib:hover{background:#d8ab4533}
+.chip{flex:none;padding:.25em .7em;border-radius:999px;background:#0009;border:1px solid #ffffff2a;font-size:12.5px;white-space:nowrap}
+.chip.me{background:linear-gradient(180deg,#f6d886,#b9862c);color:#241405;font-weight:800;animation:pulse 1.6s infinite}
+.chip.room{cursor:pointer;border-color:#8ff5dc88}
+@keyframes pulse{50%{box-shadow:0 0 14px #f6d27a}}
+.opps{grid-area:opps;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.opps::-webkit-scrollbar{display:none}
+.opp{flex:1 0 124px;max-width:220px;background:linear-gradient(160deg,#0f3a30d9,#261340d9);border:1px solid #ffffff22;border-radius:12px;padding:4px 7px;cursor:pointer;font-size:12px}
+.opp.act{border-color:var(--gold2);box-shadow:0 0 12px #f6d27a88}
+.opp.off{opacity:.55}
+.opp .oh{display:flex;gap:4px;align-items:center;font-weight:800;white-space:nowrap;overflow:hidden}
+.opp .oh span{overflow:hidden;text-overflow:ellipsis}
+.opp .orow{display:flex;gap:8px;opacity:.9;margin:1px 0 3px}
+.pips{display:flex;gap:4px;padding-left:2px}
+.pips i{width:10px;height:10px;border-radius:2px;transform:rotate(45deg);background:#ffffff14;border:1px solid var(--c)}
+.pips i.on{background:var(--c);box-shadow:0 0 6px var(--c)}
+.board{grid-area:board;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;position:relative;border-radius:16px;background:radial-gradient(ellipse at center,#1d6b5a55,#0000 70%);border:1px solid #d8ab4522;padding-bottom:16px}
+.mons{display:flex;gap:min(2.5vw,14px);justify-content:center;align-items:flex-end;--cw:var(--mw)}
+.mslot{cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.mslot.ok .card{box-shadow:0 0 0 2px #8ff5dc,0 0 18px #8ff5dc}
+.mslot .mtag{font-size:10.5px;margin-top:2px;opacity:.9;white-space:nowrap}
+.mslot.empty{width:var(--mw);height:calc(var(--mw)*1.4);border:1px dashed #ffffff33;border-radius:10px;display:grid;place-items:center;opacity:.6;font-size:12px}
+.midrow{display:flex;gap:10px;align-items:center;justify-content:center;--cw:calc(var(--mw)*.55)}
+.pile{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:8px;border:1.5px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;position:relative;background:repeating-linear-gradient(45deg,#2b1546 0 6px,#1d0e33 6px 12px);box-shadow:3px 3px 0 #0b0516}
+.pile b{font-size:18px;color:var(--gold2)}
+.pile.disc{background:#0006;box-shadow:none;cursor:pointer}
+.pile.disc .card{position:absolute;inset:-1px}
+.pile .n{position:absolute;bottom:2px;right:3px;font-size:11px;background:#000b;padding:0 4px;border-radius:4px;z-index:5}
+.limbo{display:flex;flex-direction:column;align-items:center;font-size:11px;animation:float 1.6s ease-in-out infinite}
+.limbo .card{box-shadow:0 0 22px #fff3a0,0 0 40px #8ff5dc}
+@keyframes float{50%{transform:translateY(-4px)}}
+.wait{font-size:11.5px;color:#8ff5dc;text-align:center}
+.logline{position:absolute;left:6px;bottom:2px;right:6px;font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;cursor:pointer}
+.mine{grid-area:mine;background:linear-gradient(160deg,#0f3a30cc,#22123acc);border:1px solid #d8ab4555;border-radius:14px;padding:3px 6px 4px;min-width:0}
+.mine.act{border-color:var(--gold2);box-shadow:0 0 14px #f6d27a55}
+.mhead{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;overflow:hidden}
+.mhead b{color:var(--gold2)}
+.mrow{display:flex;gap:5px;overflow-x:auto;padding:3px 2px 2px;--cw:var(--pw);scrollbar-width:thin;align-items:flex-end}
+.mrow .sep{width:1px;align-self:stretch;background:#d8ab4555;margin:0 2px;flex:none}
+.mrow .empty{font-size:11px;opacity:.6;align-self:center;padding:0 8px;white-space:nowrap}
+.pc{cursor:pointer;flex:none}
+.pc.can .card{box-shadow:0 0 0 2px #8ff5dc,0 0 12px #8ff5dc}
+.actbar{grid-area:act;display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px}
+.actbar::-webkit-scrollbar{display:none}
+.ap{display:flex;gap:5px;align-items:center;flex:none;font-size:11px;margin-right:2px}
+.ap i{width:15px;height:15px;transform:rotate(45deg);border-radius:3px;background:#ffffff1a;border:1px solid #f6d27a88}
+.ap i.on{background:radial-gradient(circle,#fff6c0,#f0b93a);box-shadow:0 0 8px #f6d27a}
+.actbar .btn{font-size:13px;padding:.42em .85em}
+.actbar .spacer{flex:1}
+.hand{grid-area:hand;display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;padding:4px 4px 2px;--cw:var(--hw);min-width:0;scrollbar-width:thin}
+.hand .hc{flex:none;cursor:pointer;transition:transform .15s}
+.hand .hc:hover{transform:translateY(-4px)}
+.hand .empty{opacity:.6;font-size:12px;align-self:center;margin:auto}
+.fresh-h{animation:drawIn .6s cubic-bezier(.2,.8,.3,1.2) both}
+.fresh-p{animation:enter .9s ease-out both}
+@keyframes drawIn{from{transform:translate(-60px,-80px) rotate(-20deg) scale(.4);opacity:0}}
+@keyframes enter{0%{transform:scale(.2) translateY(-40px);opacity:0;filter:brightness(3)}60%{transform:scale(1.12);filter:brightness(1.6)}100%{transform:none}}
+@media (orientation:landscape) and (max-height:560px){.game{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "opps mine" "board mine" "board act" "board hand";--hw:min(10vw,22dvh,100px);--pw:min(7.6vw,15dvh,80px);--mw:min(10.5vw,25dvh,110px)}}
+@media (min-width:1000px) and (min-height:700px){.game{--hw:min(9vw,15dvh,124px);--pw:min(7vw,11dvh,100px);--mw:min(10vw,18dvh,150px)}.topbar .tt{font-size:18px}}
+/* OVERLAYS */
+.modal{position:fixed;inset:0;background:#020806cc;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:12px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.mbox{background:linear-gradient(160deg,#103a30,#24123c);border:1px solid #d8ab45aa;border-radius:18px;padding:14px;max-width:min(760px,100%);max-height:100%;overflow:auto;box-shadow:0 20px 60px #000c;width:100%}
+.mbox h3{margin:0 0 8px;color:var(--gold2);font-family:'Chonburi',serif;font-weight:400;text-align:center;font-size:1.1em}
+.mbox .sub{text-align:center;opacity:.85;font-size:.9em;margin-bottom:8px}
+.picks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;--cw:min(26vw,118px);margin:6px 0}
+.pk{cursor:pointer;border-radius:12px;padding:3px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;max-width:calc(var(--cw) + 10px);text-align:center}
+.pk:hover{border-color:#8ff5dc;background:#8ff5dc22}
+.mact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.detail{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.detail>.card{--cw:min(62vw,40dvh,250px)}
+.dinfo{flex:1;min-width:200px;max-width:340px}
+.dinfo h4{margin:0;color:var(--gold2);font-size:1.25em}
+.dinfo .ty{opacity:.8;margin-bottom:6px}
+.dinfo p{margin:6px 0;line-height:1.5}
+.dinfo .fl{font-style:italic;opacity:.8;border-left:2px solid var(--gold);padding-left:8px}
+.dinfo .stat{background:#0006;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:.92em}
+.ok{color:#8ff5a8}
+.bad{color:#ff9a8a}
+.dice{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:linear-gradient(160deg,#103a30f2,#2a1444f2);border:1px solid var(--gold);border-radius:18px;padding:10px 14px;box-shadow:0 0 50px #000,0 0 30px #f6d27a44;width:min(94vw,440px);animation:pop .3s}
+.dice h3{margin:0 0 4px;text-align:center;color:var(--gold2);font-size:15px}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.7);opacity:0}}
+.droll{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff18;flex-wrap:wrap}
+.droll .who{flex:1 1 100%;font-size:12.5px;opacity:.9}
+.die{width:40px;height:40px;border-radius:9px;background:linear-gradient(145deg,#fffaf0,#e9d9b0);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px;box-shadow:inset 0 -3px 0 #b99a5a,0 3px 8px #0008;flex:none}
+.die i{width:7px;height:7px;border-radius:50%;background:#7a1010;align-self:center;justify-self:center;visibility:hidden}
+.die i.v{visibility:visible}
+.die.rolling{animation:dspin .9s cubic-bezier(.2,.7,.3,1) both}
+@keyframes dspin{0%{transform:rotate(-540deg) scale(.3) translateY(-40px)}100%{transform:none}}
+.chips{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.chips span{background:#0008;border-radius:8px;padding:1px 6px;font-size:11px}
+.chips span.p{color:#8ff5a8}
+.chips span.n{color:#ff9a8a}
+.tot{font-family:'Chonburi',serif;font-size:28px;color:var(--gold2);min-width:44px;text-align:center}
+.res{text-align:center;font-weight:800;margin-top:4px;font-size:16px}
+.timer{height:4px;background:#ffffff22;border-radius:4px;overflow:hidden;margin-top:6px}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,#8ff5dc,#f6d27a);animation:shrink linear both}
+@keyframes shrink{from{width:100%}to{width:0}}
+.react{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(96vw,560px);max-height:62dvh;overflow:auto;background:linear-gradient(160deg,#4a160ff2,#24123cf2);border:1px solid #ffb38a;border-radius:16px;padding:10px 12px;box-shadow:0 0 40px #000;animation:up .3s}
+@keyframes up{from{transform:translate(-50%,40px);opacity:0}}
+.react h3{margin:0;color:var(--gold2);font-size:15px;text-align:center}
+.react .picks{--cw:min(20vw,84px)}
+.toasts{position:fixed;top:max(46px,calc(env(safe-area-inset-top) + 42px));left:50%;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:none;width:min(92vw,480px)}
+.toast{background:#0b1f1aee;border:1px solid #d8ab4588;padding:.45em .9em;border-radius:12px;font-size:13px;animation:tin .3s,tout .4s 3.2s forwards;text-align:center;box-shadow:0 4px 18px #0009}
+.toast.err{border-color:#ff7a6a;background:#3a0f0fee}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}}
+@keyframes tout{to{opacity:0;transform:translateY(-10px)}}
+.banner{position:fixed;left:0;right:0;top:34%;z-index:25;text-align:center;pointer-events:none;font-family:'Chonburi',serif;font-size:clamp(22px,6vw,44px);color:var(--gold2);text-shadow:0 0 20px #000,0 0 30px #f6d27a99;animation:ban 2.2s forwards}
+.banner small{display:block;font-family:'Sarabun';font-size:.45em;color:var(--iv)}
+@keyframes ban{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.05)}25%{transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+.burst{position:fixed;left:50%;top:45%;width:10px;height:10px;border-radius:50%;z-index:14;pointer-events:none;transform:translate(-50%,-50%);animation:burst .9s ease-out forwards}
+@keyframes burst{to{width:120vmax;height:120vmax;opacity:0}}
+.victory{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#3a2a0aee,#020806f5);animation:fade .6s;padding:16px;overflow:hidden}
+.victory .vb{text-align:center;max-width:560px;width:100%;position:relative}
+.victory .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(#f6d27a22 0 6deg,#0000 6deg 18deg);animation:spin 30s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.victory h1{font-family:'Chonburi',serif;font-weight:400;color:var(--gold2);font-size:clamp(28px,8vw,56px);margin:.2em 0;text-shadow:0 0 30px #f6d27a}
+.vstats{display:flex;flex-direction:column;gap:5px;margin:12px 0}
+.vstats div{background:#0007;border-radius:10px;padding:.4em .8em;display:flex;justify-content:space-between;gap:10px}
+.logbox{font-size:13px;line-height:1.55;max-height:60dvh;overflow:auto}
+.logbox div{border-bottom:1px solid #ffffff12;padding:2px 0}
+.rules{line-height:1.65;font-size:14.5px}
+.rules h4{color:var(--gold2);margin:12px 0 4px}
+.rules ul{margin:4px 0;padding-left:20px}
+.objt{width:100%;border-collapse:collapse;font-size:13px}
+.objt td,.objt th{padding:4px;border-bottom:1px solid #ffffff18;text-align:center}
+.recon{position:fixed;top:50px;left:50%;transform:translateX(-50%);z-index:35;background:#3a0f0ff0;border:1px solid #ff8a7a;border-radius:12px;padding:8px 12px;font-size:13px}
+.fatal{position:fixed;inset:0;z-index:99;background:#0a0505f2;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:20px;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="app"></div>
+<div id="dice"></div>
+<div id="ov"></div>
+<div id="pr"></div>
+<div class="toasts" id="toasts"></div>
+<script>
+'use strict';
+/* ============== UTIL ============== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const d6=()=>1+rnd(6);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function srand(seed){let s=(seed>>>0)||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+function P2(t){let c=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(a+b>=t)c++;return c/36}
+const sg=v=>(v>0?'+':'−')+Math.abs(v);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ============== CARD DATABASE ============== */
+const CL={
+  F:{n:'ขุนศึก',c:'#e4583f',cr:'ราชสีห์'},
+  B:{n:'ลำนำ',c:'#f2b43f',cr:'กินรี'},
+  G:{n:'ผู้พิทักษ์',c:'#4fa9f0',cr:'คชสีห์'},
+  R:{n:'พรานเวหา',c:'#5fcd72',cr:'ครุฑ'},
+  T:{n:'จอมกล',c:'#a87cf0',cr:'วานร'},
+  W:{n:'จอมเวท',c:'#36d3c9',cr:'นาค'}
+};
+const CLS=['F','B','G','R','T','W'];
+const CLP={
+  F:'M5 19L17 7M14 5l5 5M7 14l3 3M4 20l2-2',
+  B:'M9 17V6l10-2v11M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0M19 15a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  G:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',
+  R:'M4 20L19 5M13 5h6v6M4 20l1-4M4 20l4-1',
+  T:'M12 3l2.5 6 6.5.5-5 4 1.5 6.5L12 16.5 6.5 20 8 13.5l-5-4 6.5-.5z',
+  W:'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 11a1 1 0 1 0 1 1'
+};
+const clsIcon=c=>`<svg viewBox="0 0 24 24" class="ci"><path d="${CLP[c]}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const HEROES=[
+  ['h01','F','ไกรสรขวานเพลิง',8,'slay1','ทำลายขุนพล 1 ใบของผู้เล่นอื่น','ขวานเล่มนี้หลอมจากลาวาใต้เชิงเขาไกรลาส ฟันครั้งเดียวไม่ต้องมีครั้งที่สอง','axe'],
+  ['h02','F','ราชสีห์อุ้งเหล็ก',7,'grabHero2','ฉกการ์ด 1 ใบจากมือผู้เล่นอื่น ถ้าเป็นขุนพล ฉกจากผู้เล่นเดิมเพิ่มอีก 1 ใบ','สิ่งใดเข้าอุ้งเล็บข้าแล้ว ไม่เคยหลุดกลับไป','claw'],
+  ['h03','F','ยักษ์เฒ่าปัญญา',7,'allDiscardPick','ผู้เล่นอื่นทุกคนทิ้งการ์ด 1 ใบ แล้วคุณเลือก 1 ใบจากที่ถูกทิ้งเข้ามือ','ข้าเฝ้าประตูป่ามาพันปี เห็นกลอุบายมาทุกแบบแล้ว','scroll'],
+  ['h04','F','มอมกำปั้นพิโรธ',5,'grabChal2','ฉกการ์ด 1 ใบจากมือผู้เล่นอื่น ถ้าเป็นการ์ดประลอง ฉกเพิ่มอีก 1 ใบ','ใครท้าข้า ข้าชกก่อนแล้วค่อยถามทีหลัง!','flame'],
+  ['h05','F','ยักษ์ศิลาหนัก',5,'force2disc','เลือกผู้เล่น 1 คน ผู้เล่นนั้นต้องทิ้งการ์ด 2 ใบ','ก้าวเดียวของข้า ทำให้ภูเขาสะเทือนไปทั้งลูก','club'],
+  ['h06','F','ราชสีห์กระบองคู่',8,'draw2Reveal','จั่ว 2 ใบ ถ้ามีการ์ดประลอง เปิดเผยเพื่อทำลายขุนพล 1 ใบได้','กระบองซ้ายไว้ป้องกัน กระบองขวาไว้... ก็ตีเหมือนกัน','twin'],
+  ['h07','F','ไกรสรลมปราณ',10,'discToSlay','ทิ้งการ์ดได้สูงสุด 3 ใบ ทุกใบที่ทิ้ง ทำลายขุนพล 1 ใบ','ลมหายใจเดียว พลิกสมรภูมิได้ทั้งผืน','chakra'],
+  ['h08','F','มอมน้อยใจกล้า',4,'fighterTax','ผู้เล่นอื่นที่มีขุนศึกในทัพ ต้องทิ้งการ์ดคนละ 1 ใบ','ตัวเล็กก็จริง แต่ใจใหญ่กว่าช้างสาร','sword'],
+  ['h09','B','กินนรแลกหัตถ์',9,'swapHands','สลับการ์ดบนมือทั้งหมดกับผู้เล่นอื่น 1 คน','ข้าไม่เคยโกง ข้าแค่แลกเปลี่ยนอย่างเป็นธรรม... มั้ง','fan'],
+  ['h10','B','กินรีขนนกนุ่ม',8,'drawPlayHero','จั่ว 1 ใบ แล้วเล่นขุนพลจากมือได้ทันที 1 ใบ','ขนนกเพียงเส้นเดียว ก็เรียกพวกพ้องมาได้ทั้งฝูง','feather'],
+  ['h11','B','กินนรละโมบ',8,'tribute','ผู้เล่นอื่นทุกคนต้องมอบการ์ดในมือให้คุณคนละ 1 ใบ','ของขวัญหรือ? ข้ารับทุกชิ้นด้วยความยินดี','coins'],
+  ['h12','B','อัปสรโชคดี',7,'grabPlayHero','ฉกการ์ด 1 ใบจากมือผู้เล่นอื่น ถ้าเป็นขุนพล เล่นได้ทันที','โชคไม่ได้มาเอง โชคต้องร่ายรำเรียก','lotus'],
+  ['h13','B','กินรีเสียงพิณ',7,'drawHeroPlay','จั่ว 1 ใบ ถ้าเป็นขุนพล เล่นได้ทันที','ทุกสายพิณที่ดีด คือเสียงเรียกสหาย','lute'],
+  ['h14','B','กินนรหลับใหล',2,'sleep','ไม่เกิดผลใด ๆ ... ซซซ','อย่าเพิ่งปลุก... ขออีกห้านาทีนะ','moon'],
+  ['h15','B','อัปสรเมล็ดบัว',7,'draw2','จั่ว 2 ใบ','เมล็ดบัวหนึ่งเมล็ด งอกงามเป็นสระทั้งสระ','lotus'],
+  ['h16','B','กินรีน้ำผึ้งเมา',6,'swapSeat','เลือกผู้เล่น 1 คน ชิงตัวขุนพลจากทัพเขา แล้วย้ายใบนี้ไปอยู่ทัพเขาแทน','ไปกับข้าเถอะ ทางโน้นสนุกกว่า... ฮิก!','cup'],
+  ['h17','G','คชสีห์เสียงสงบ',9,'guardSteal','ขุนพลในทัพคุณถูกชิงตัวไม่ได้ จนถึงตาถัดไปของคุณ','เมื่อข้าเปล่งเสียง ทั่วป่าก็เงียบงัน','bell'],
+  ['h18','G','เทพารักษ์ประทีป',7,'reviveHero','ค้นกองทิ้ง เลือกขุนพล 1 ใบเข้ามือ','แสงประทีปนี้นำทางวิญญาณที่หลงทางกลับบ้าน','lamp'],
+  ['h19','G','คชสีห์ปลดคำสาป',5,'liftCurse','นำเครื่องรางต้องสาปที่ติดขุนพลในทัพคุณกลับเข้ามือ','คำสาปใดก็ไม่อาจทนต่องาศักดิ์สิทธิ์','talisman'],
+  ['h20','G','เหราใจเหล็ก',8,'noChal','การ์ดที่คุณเล่นในตานี้ ถูกประลองไม่ได้','ข้ากึ่งนาคกึ่งมังกร ใจข้าจึงแข็งกว่าสองเท่า','shield'],
+  ['h21','G','ยักษ์พิทักษ์ดาบเพชร',8,'guardSlay','ขุนพลในทัพคุณถูกทำลายไม่ได้ จนถึงตาถัดไปของคุณ','ประตูนี้ไม่มีใครผ่านได้ ตราบที่ข้ายังยืนอยู่','sword'],
+  ['h22','G','คชสีห์งาเรือง',6,'reviveMod','ค้นกองทิ้ง เลือกการ์ดพลังเสริม 1 ใบเข้ามือ','งาของข้าเรืองแสงทุกคืนเพ็ญ','orb'],
+  ['h23','G','เทพารักษ์รัศมีทอง',9,'bless5','+5 ทุกการทอยของคุณจนจบตานี้','รัศมีทองแผ่คลุม ผู้ใต้ร่มเงาย่อมไม่พ่ายแพ้','sun'],
+  ['h24','G','เหราโล่ปราชญ์',6,'bless3','+3 ทุกการทอยของคุณจนจบตานี้','โล่ที่ดีที่สุด คือการรู้ก่อนว่าศัตรูจะทำอะไร','shield'],
+  ['h25','R','ครุฑเนตรทิพย์',7,'scry3','ดูการ์ด 3 ใบบนสุดของกองจั่ว เลือก 1 ใบเข้ามือ ที่เหลือวางคืน','จากยอดเขาพระสุเมรุ ข้ามองเห็นทุกสิ่ง','bow'],
+  ['h26','R','ครุฑกรงเล็บเกี่ยว',6,'playItemDraw','เล่นเครื่องรางจากมือได้ทันที 1 ใบ แล้วจั่ว 1 ใบ','กรงเล็บนี้คว้าได้ทั้งเหยื่อและสมบัติ','hook'],
+  ['h27','R','กวางทองตาไว',5,'reviveItem','ค้นกองทิ้ง เลือกเครื่องราง 1 ใบเข้ามือ','ของมีค่าที่ใครทิ้งไว้ ข้าหาเจอเสมอ','leaf'],
+  ['h28','R','ครุฑศรด่วน',8,'draw2Item','จั่ว 2 ใบ ถ้ามีเครื่องราง เล่นได้ทันที 1 ใบ','ศรของข้าถึงเป้าก่อนเสียงสายธนู','bow'],
+  ['h29','R','หัสดีลิงค์เทา',9,'slayDraw','ทำลายขุนพล 1 ใบ แล้วจั่ว 1 ใบ','นกที่แบกช้างได้ ย่อมไม่ประนีประนอม','spear'],
+  ['h30','R','สิงห์ปีกตาคม',5,'peek','ดูการ์ดบนมือของผู้เล่นอื่น 1 คน','ความลับไม่มีในสายตาข้า','eye'],
+  ['h31','R','ครุฑศรพนา',8,'draw3disc1','จั่ว 3 ใบ แล้วทิ้ง 1 ใบ','ยิงสามดอก ถูกสองดอก ก็คุ้มแล้ว','arrows'],
+  ['h32','R','หัสดีลิงค์แดง',10,'fill7','จั่วจนกว่าจะมีการ์ดในมือ 7 ใบ','ปีกนี้พาข้าไปทุกที่ที่มีสมบัติ','feather'],
+  ['h33','T','วานรลักพา',9,'steal1','ชิงตัวขุนพล 1 ใบ','ไม่ได้ขโมยนะ แค่ยืมไปตลอดกาล','sack'],
+  ['h34','T','อสูรเงาเมฆา',10,'stealGrab','เลือกผู้เล่น 1 คน ชิงตัวขุนพลจากทัพเขา และฉกการ์ด 1 ใบจากมือเขา','ข้ามากับเมฆ และจากไปพร้อมของของเจ้า','dagger'],
+  ['h35','T','วานรปล้นสวน',6,'grab2give','ฉกการ์ด 2 ใบจากมือผู้เล่นอื่น จากนั้นผู้เล่นนั้นจั่ว 1 ใบ','สวนมะม่วงหิมพานต์? ข้ากินหมดในคืนเดียว','coins'],
+  ['h36','T','อสูรเงาจักรดาว',9,'slayTakeItem','ทำลายขุนพล 1 ใบ ถ้ามีเครื่องรางติดอยู่ นำเครื่องรางนั้นเข้ามือคุณ','จักรดาวคืนสู่มือข้าเสมอ พร้อมของแถม','chakra'],
+  ['h37','T','อสูรเงาเงียบงัน',8,'peekTake','ดูมือผู้เล่นอื่น 1 คน แล้วเลือก 1 ใบเข้ามือคุณ','ถ้าเจ้าได้ยินเสียงข้า แปลว่าข้าตั้งใจให้ได้ยิน','smoke'],
+  ['h38','T','วานรมือลื่น',6,'grab2drop1','ฉกการ์ด 2 ใบจากมือผู้เล่นอื่น แล้วทิ้ง 1 ใบในนั้น','คว้าสอง ทิ้งหนึ่ง กำไรเสมอ','dagger'],
+  ['h39','T','วานรเจ้าเล่ห์',6,'grabPlayItem','ฉกการ์ด 1 ใบจากมือผู้เล่นอื่น ถ้าเป็นเครื่องราง เล่นได้ทันที','ของดีต้องใช้ทันที ก่อนเจ้าของจะรู้ตัว','key'],
+  ['h40','T','วานรลิ้นทอง',7,'tricksterTax','ฉกการ์ด 1 ใบจากมือผู้เล่นอื่นทุกคนที่มีจอมกลในทัพ','พวกเดียวกันต้องแบ่งปันกันสิ จริงไหม?','mask'],
+  ['h41','W','นาคน้อยม้วนคัมภีร์',5,'reviveMagic','ค้นกองทิ้ง เลือกเวทมนตร์ 1 ใบเข้ามือ','คัมภีร์ทุกเล่มในบาดาล ข้าอ่านจบแล้ว... เกือบหมด','scroll',1],
+  ['h42','W','นาคีมรกต',6,'grabCastMagic','ฉกการ์ด 1 ใบจากมือผู้เล่นอื่น ถ้าเป็นเวทมนตร์ ใช้ได้ทันที','มนตร์ของผู้อื่น ย่อมหวานกว่าเสมอ','gem',1],
+  ['h43','W','นาคราชอัคคี',10,'slay2','ทำลายขุนพล 2 ใบ','ไฟจากเศียรทั้งสาม แผดเผาได้ทั้งป่า','flame',3],
+  ['h44','W','นาคาบาดาล',7,'forceSac','เลือกผู้เล่น 1 คน ผู้เล่นนั้นต้องสังเวยขุนพล 1 ใบ','สายน้ำใต้พิภพเรียกร้องเครื่องสังเวย','wave',3],
+  ['h45','W','นาคหิมวันต์',6,'drawCast','จั่ว 1 ใบ ถ้าเป็นเวทมนตร์ ใช้ได้ทันทีแล้วจั่วอีก 1 ใบ','เกล็ดน้ำแข็งแต่ละเกล็ด คือคาถาหนึ่งบท','snow',1],
+  ['h46','W','นาคเงาราตรี',10,'allSac','ผู้เล่นอื่นทุกคนต้องสังเวยขุนพลคนละ 1 ใบ','เมื่อจันทร์ดับ เงาของข้าจะกลืนทุกสิ่ง','smoke',5],
+  ['h47','W','นาคราชเจ็ดเศียร',11,'stealSlay','ชิงตัวขุนพล 1 ใบ และทำลายขุนพล 1 ใบ','เจ็ดเศียร เจ็ดปัญญา เจ็ดหายนะ','orb',7],
+  ['h48','W','นาคน้อยเลื้อยลม',10,'stealRoll','ชิงตัวขุนพล 1 ใบ แล้วทอยใช้พลังของมันทันที','ลมพาข้าไป ลมพาเพื่อนใหม่มา','wind',1]
+];
+const LEADERS=[
+  ['L1','F','พญาไกรสรหัตถ์ธรรม','chal2','ทุกครั้งที่คุณทอยในการประลอง +2','ความยุติธรรมต้องมีกำปั้นค้ำไว้','club'],
+  ['L2','B','ราชินีกินรีศรีสุรางค์','hero1','ทุกครั้งที่คุณทอยใช้พลังขุนพล +1','บทเพลงของข้า ปลุกพลังในทุกหัวใจ','lute'],
+  ['L3','G','พญาคชสีห์งาเพชร','modAmp','การ์ดพลังเสริมที่คุณใช้ มีผลเพิ่มอีก 1 ตามทิศทางของการ์ด','งาเพชรนี้ชี้ชะตาได้ทุกครั้ง','shield'],
+  ['L4','R','พญาครุฑศรสุริยา','atk1','ทุกครั้งที่คุณทอยโจมตีอสูร +1','ศรแห่งดวงอาทิตย์ ไม่เคยพลาดเป้า','bow'],
+  ['L5','T','พญาวานรกรเงา','thief','ตาละครั้ง จ่าย 1 แต้มบารมี เพื่อฉกการ์ด 1 ใบจากมือผู้เล่นอื่น','เงาของข้ายาวไปถึงย่ามของเจ้า','dagger'],
+  ['L6','W','ฤๅษีนาคามนตรา','castDraw','ทุกครั้งที่คุณใช้เวทมนตร์ จั่ว 1 ใบ','มนตร์หนึ่งบท งอกเงยเป็นปัญญาอีกบท','orb']
+];
+const MONSTERS=[
+  ['m01','นางพญาวังวนบาดาล',{n:2},8,5,'sac1','modBoost','ทุกครั้งที่มีการ์ดพลังเสริมถูกใช้กับการทอยของคุณ +1','queen','ราชินีแห่งน้ำวนลึก ผู้กลืนเรือและวีรบุรุษ'],
+  ['m02','กบยักษ์หม้อพิษ',{n:3},7,6,'sac1','heroPlus','ทุกครั้งที่คุณทอยใช้พลังขุนพล +1','frog','หม้อพิษบนหลังมันเดือดมาตั้งแต่ก่อนกำเนิดป่า'],
+  ['m03','แกะเขาน้ำแข็งหิมวันต์',{n:1},10,6,'sac1','heroDraw','ทุกครั้งที่ทอยใช้พลังขุนพลสำเร็จ จั่ว 1 ใบ','ram','เขาของมันแช่แข็งได้แม้แต่ลมหายใจ'],
+  ['m04','ค้างคาวปีกโลหิต',{n:2},9,6,'sac1','chalTax','ผู้เล่นที่ท้าประลองการ์ดของคุณ ต้องทิ้งการ์ด 1 ใบ','bat','บินมาเมื่อจันทร์แดง และจากไปพร้อมเลือด'],
+  ['m05','เสือเขี้ยวดาบอาถรรพ์',{n:3},9,6,'sac1','slayToSteal','เมื่อคุณจะทำลายขุนพล เลือกชิงตัวมาแทนได้','tiger','เขี้ยวที่ถูกสาปให้หิวโหยชั่วนิรันดร์'],
+  ['m06','อสรพิษมงกุฎ',{n:2},10,7,'sac1','modDraw','ทุกครั้งที่ผู้เล่นใดใช้การ์ดพลังเสริม คุณจั่ว 1 ใบ','serpent','งูที่สวมมงกุฎของกษัตริย์ที่มันกลืนลงไป'],
+  ['m07','มังกรราชันย์ทมิฬ',{n:3,c:'B'},8,4,'sac1','allPlus','+1 ทุกการทอยของคุณ','dragon','เพลงกินรีเท่านั้นที่กล่อมมันได้'],
+  ['m08','มังกรหินผา',{n:5},5,4,'sac1','lossDraw','ทุกครั้งที่ขุนพลในทัพคุณถูกทำลาย จั่ว 1 ใบ','rock','ภูเขาที่ลืมตาตื่น'],
+  ['m09','ช้างดึกดำบรรพ์ขนเหล็ก',{n:3,c:'R'},8,4,'sac1','itemDraw','ทุกครั้งที่คุณเล่นเครื่องราง จั่ว 1 ใบ','mammoth','ต้องมีพรานเวหาเท่านั้นที่หาจุดอ่อนมันพบ'],
+  ['m10','เมือกยักษ์หนองมรณะ',{n:4},8,7,'sac2','extraAP','คุณมีแต้มบารมีเพิ่ม 1 แต้มทุกตา','slime','หนองน้ำทั้งหนองที่มีความหิว'],
+  ['m11','สุนัขสองเศียรนรก',{n:3,c:'W'},8,4,'sac1','magicDraw','ทุกครั้งที่คุณใช้เวทมนตร์ จั่ว 1 ใบ','dog','เฝ้าประตูบาดาล ต้องใช้มนตร์นาคจึงผ่านได้'],
+  ['m12','จระเข้ราชาบึง',{n:3,c:'G'},8,4,'disc2','modChain','ทุกครั้งที่คุณจั่วได้การ์ดพลังเสริม จั่วเพิ่ม 1 ใบ','croc','ราชาแห่งบึงที่ไม่เคยหลับ'],
+  ['m13','เต่าภูผาโบราณ',{n:1},11,7,'disc2','unslayable','ขุนพลในทัพคุณถูกทำลายไม่ได้','turtle','บนหลังของมันมีป่าทั้งป่า'],
+  ['m14','ปักษาอสนีบาต',{n:3,c:'F'},8,4,'sac1','chalPlus','ทุกครั้งที่คุณทอยในการประลอง +1','bird','ปีกที่กระพือแล้วเกิดฟ้าผ่า'],
+  ['m15','หมีนกฮูกสงคราม',{n:3,c:'T'},8,4,'sac1','itemShield','เครื่องรางที่คุณเล่นถูกประลองไม่ได้','owl','เห็นในความมืด และไม่เคยลืมศัตรู']
+];
+const ITEMS=[
+  ['i_mF','หัวโขนราชสีห์','mask',1,'ขุนพลที่สวมนับเป็นสาย ขุนศึก',0,'F'],
+  ['i_mB','หัวโขนกินรี','mask',1,'ขุนพลที่สวมนับเป็นสาย ลำนำ',0,'B'],
+  ['i_mG','หัวโขนคชสีห์','mask',1,'ขุนพลที่สวมนับเป็นสาย ผู้พิทักษ์',0,'G'],
+  ['i_mR','หัวโขนพญาครุฑ','mask',1,'ขุนพลที่สวมนับเป็นสาย พรานเวหา',0,'R'],
+  ['i_mT','หัวโขนวานร','mask',1,'ขุนพลที่สวมนับเป็นสาย จอมกล',0,'T'],
+  ['i_mW','หัวโขนนาคา','mask',1,'ขุนพลที่สวมนับเป็นสาย จอมเวท',0,'W'],
+  ['i_doll','หุ่นพยนต์ฟางทอง','decoy',1,'ถ้าขุนพลที่สวมจะถูกสังเวยหรือถูกทำลาย ให้ทิ้งหุ่นพยนต์นี้แทน',0],
+  ['i_ring','แหวนนพเก้า','ring',2,'+2 ทุกครั้งที่ทอยใช้พลังของขุนพลที่สวม',0],
+  ['i_rusty','เหรียญพดด้วงขึ้นสนิม','rusty',2,'ถ้าทอยใช้พลังของขุนพลที่สวมไม่สำเร็จ จั่ว 1 ใบ',0],
+  ['i_snake','คำสาปเนตรอสรพิษ','snake',2,'−2 ทุกครั้งที่ทอยใช้พลังของขุนพลที่ติดคำสาป',1],
+  ['i_seal','ยันต์ผนึกพลัง','seal',1,'ขุนพลที่ติดยันต์นี้ใช้พลังไม่ได้',1],
+  ['i_shiny','เหรียญทองต้องสาป','shiny',1,'ทุกครั้งที่ทอยใช้พลังของขุนพลที่ติดสำเร็จ ต้องทิ้งการ์ด 1 ใบ',1]
+];
+const MAGICS=[
+  ['g_call','มนตร์เรียกวิญญาณวีร์','reviveHero',1,'ค้นกองทิ้ง เลือกขุนพล 1 ใบเข้ามือ'],
+  ['g_crit','คัมภีร์ปัญญาตรีภพ','draw3disc1',2,'จั่ว 3 ใบ แล้วทิ้ง 1 ใบ'],
+  ['g_dest','อัสนีทำลายล้าง','discSlay',2,'ทิ้งการ์ด 1 ใบ แล้วทำลายขุนพล 1 ใบ'],
+  ['g_ench','พรแห่งเทพารักษ์','bless2',2,'+2 ทุกการทอยของคุณจนจบตานี้'],
+  ['g_trap','บ่วงเถาวัลย์มนตร์','disc2Steal',2,'ทิ้งการ์ด 2 ใบ แล้วชิงตัวขุนพล 1 ใบ'],
+  ['g_swap','มนตร์สลับวิญญาณ','trade',1,'เลือกผู้เล่น 1 คน ชิงตัวขุนพลจากทัพเขา แล้วมอบขุนพล 1 ใบจากทัพคุณให้เขา'],
+  ['g_storm','พายุหิมพานต์','stormItems',1,'เครื่องรางทุกชิ้นที่สวมอยู่ กลับเข้ามือของเจ้าของทัพ'],
+  ['g_wind','ลมเปลี่ยนชะตา','returnItem',2,'นำเครื่องราง 1 ชิ้นที่สวมอยู่กลับเข้ามือของเจ้าของทัพ แล้วจั่ว 1 ใบ']
+];
+const MODS=[
+  ['x_lotus','ดอกบัวสวรรค์',[2,-2],9],
+  ['x_fang','เขี้ยวยักษ์',[1,-3],4],
+  ['x_feather','ขนครุฑทองคำ',[3,-1],4],
+  ['x_orb','ลูกแก้วพญามอม',[4],4],
+  ['x_scale','เกล็ดนาคราช',[-4],4]
+];
+const DEF={},DECKLIST=[];
+HEROES.forEach(([id,cls,name,req,fx,text,fl,acc,x])=>{DEF[id]={id,type:'hero',cls,name,req,fx,text,fl,acc,x:x||1};DECKLIST.push([id,1])});
+LEADERS.forEach(([id,cls,name,fx,text,fl,acc])=>DEF[id]={id,type:'leader',cls,name,fx,text,fl,acc});
+MONSTERS.forEach(([id,name,rq,slay,fail,pen,fx,text,shape,fl])=>DEF[id]={id,type:'monster',name,rq,slay,fail,pen,fx,text,shape,fl});
+const OBJ={i_doll:'doll',i_ring:'ring',i_rusty:'rusty',i_snake:'eye',i_seal:'talisman',i_shiny:'shiny',g_call:'spirit',g_crit:'book',g_dest:'bolt',g_ench:'bless',g_trap:'vine',g_swap:'swirl',g_storm:'storm',g_wind:'wind',x_lotus:'lotus',x_fang:'fang',x_feather:'feather',x_orb:'orb',x_scale:'scale',c_duel:'swords'};
+const IFL={mask:'หัวโขนศักดิ์สิทธิ์ สวมแล้วจิตวิญญาณของสัตว์ในตำนานจะสถิต',decoy:'หุ่นฟางที่ปลุกเสกให้รับเคราะห์แทนเจ้าของ',ring:'อัญมณีเก้าเม็ด เก้าพลังแห่งสวรรค์',rusty:'เหรียญเก่าที่ยังพอมีโชคหลงเหลืออยู่บ้าง',snake:'ดวงตาของอสรพิษที่จ้องจนมือสั่น',seal:'ยันต์โบราณที่ผนึกได้แม้แต่เทวดา',shiny:'ทองที่สวยเกินไป มักมีราคาที่ต้องจ่าย'};
+ITEMS.forEach(([id,name,fx,n,text,cursed,mask])=>{DEF[id]={id,type:'item',name,fx,text,cursed:!!cursed,mask:mask||null,obj:mask?'mask':OBJ[id],fl:IFL[fx]};DECKLIST.push([id,n])});
+const MFL={reviveHero:'วิญญาณวีรชนไม่เคยจากป่านี้ไปไหน',draw3disc1:'ความรู้แห่งสามภพ บรรจุในใบลานเพียงผูกเดียว',discSlay:'อัสนีที่ฟาดลงครั้งเดียว ไม่เหลือแม้เงา',bless2:'เทพารักษ์ประทานพรแก่ผู้กล้า',disc2Steal:'เถาวัลย์ที่รัดแน่นขึ้นทุกครั้งที่ดิ้น',trade:'วิญญาณสองดวงสลับร่างในชั่วพริบตา',stormItems:'พายุที่พัดทุกสิ่งกลับคืนสู่เจ้าของ',returnItem:'ลมพัดเปลี่ยนทิศ ชะตาก็เปลี่ยนตาม'};
+MAGICS.forEach(([id,name,fx,n,text])=>{DEF[id]={id,type:'magic',name,fx,text,obj:OBJ[id],fl:MFL[fx]};DECKLIST.push([id,n])});
+const XFL={x_lotus:'บัวสวรรค์บานรับหรือหุบปิดชะตา',x_fang:'เขี้ยวยักษ์ที่ทำให้ศัตรูสะดุด',x_feather:'ขนครุฑหนุนส่งให้สูงขึ้น',x_orb:'ลูกแก้วที่พญามอมคายให้ผู้มีบุญ',x_scale:'เกล็ดนาคที่ดับรัศมีศัตรู'};
+MODS.forEach(([id,name,vals,n])=>{DEF[id]={id,type:'mod',name,vals,text:'หลังผู้เล่นใดทอยเต๋า: '+vals.map(sg).join(' หรือ ')+' กับผลทอยนั้น (ไม่ใช้แต้มบารมี)',obj:OBJ[id],fl:XFL[id]};DECKLIST.push([id,n])});
+DEF.c_duel={id:'c_duel',type:'chal',name:'คำท้าประลอง',text:'เมื่อผู้เล่นอื่นเล่นขุนพล เครื่องราง หรือเวทมนตร์: ทั้งสองฝ่ายทอย ถ้าผู้ท้าได้เท่ากันหรือมากกว่า การ์ดนั้นถูกทิ้ง',obj:'swords',fl:'ในหิมพานต์ ทุกการอวดอ้างต้องพิสูจน์ด้วยการประลอง'};
+DECKLIST.push(['c_duel',14]);
+const TYPE_LABEL={hero:'ขุนพล',leader:'แม่ทัพ',monster:'อสูร',item:'เครื่องราง',magic:'เวทมนตร์',mod:'พลังเสริม',chal:'การ์ดประลอง'};
+const PEN={sac1:'สังเวยขุนพล 1 ใบ',sac2:'สังเวยขุนพล 2 ใบ',disc2:'ทิ้งการ์ด 2 ใบ'};
+const DIFF={easy:'ง่าย',normal:'ปกติ',hard:'ยาก'};
+function typeLabel(d){if(d.type==='hero')return CL[d.cls].cr+' · '+CL[d.cls].n;if(d.type==='leader')return 'แม่ทัพ · '+CL[d.cls].n;if(d.type==='item')return d.cursed?'เครื่องรางต้องสาป':'เครื่องราง';return TYPE_LABEL[d.type]}
+const monReq=m=>`ขุนพล ${m.rq.n} ใบ`+(m.rq.c?` · มี${CL[m.rq.c].n}`:'');
+
+/* ============== RULE HELPERS ============== */
+const heroCls=h=>(h.item&&DEF[h.item]&&DEF[h.item].mask)||DEF[h.id].cls;
+const hasM=(q,fx)=>q.slain.some(m=>DEF[m].fx===fx);
+function clsSet(q){const s=new Set([DEF[q.leader].cls]);q.party.forEach(h=>s.add(heroCls(h)));return s}
+const hcount=q=>Array.isArray(q.hand)?q.hand.length:q.hand;
+const meets=(q,m)=>q.party.length>=m.rq.n&&(!m.rq.c||q.party.some(h=>heroCls(h)===m.rq.c));
+const tot=r=>r.dice[0]+r.dice[1]+r.bon.reduce((a,b)=>a+b.v,0)+r.mods.reduce((a,b)=>a+b.v,0);
+function gainsClass(q,h,c){if(!h)return false;const s=new Set([DEF[q.leader].cls]);q.party.forEach(x=>{if(x!==h)s.add(heroCls(x))});const before=clsSet(q).size;s.add(c);return s.size>before}
+function legalCore(c,a){
+  if(!c.isTurn||!a)return false;const me=c.me;
+  switch(a.a){
+    case 'end':return true;
+    case 'draw':return c.ap>=1&&c.canDraw;
+    case 'redraw':return c.ap>=3&&c.canDraw;
+    case 'play':{const id=c.hand[a.hi];if(!id||c.ap<1)return false;const t=DEF[id].type;if(t==='hero'||t==='magic')return true;if(t==='item')return c.P.some(q=>q.party.some(h=>!h.item));return false}
+    case 'roll':{if(c.ap<1)return false;const h=me.party.find(h=>h.uid===a.uid);return !!h&&!h.used&&h.item!=='i_seal'}
+    case 'atk':{const m=c.mons[a.mi];return c.ap>=2&&!!m&&meets(me,DEF[m])}
+    case 'leader':return c.ap>=1&&DEF[me.leader].fx==='thief'&&!c.tb.lu&&c.P.some(q=>q!==me&&hcount(q)>0);
+  }
+  return false;
+}
+
+/* ============== RULES ENGINE (host-authoritative) ============== */
+let G=null;
+const AI_DELAY={easy:900,normal:750,hard:650};
+class Engine{
+  constructor(seats,code){
+    this.code=code||'';this.dead=false;
+    this.P=seats.map((s,i)=>({i,name:s.name,kind:s.kind,diff:s.diff||'normal',pid:s.pid||null,conn:true,leader:null,hand:[],party:[],slain:[],protS:false,protD:false}));
+    this.deck=shuffle(DECKLIST.flatMap(([id,n])=>Array(n).fill(id)));this.disc=[];
+    const ls=shuffle(LEADERS.map(l=>l[0]));this.P.forEach((q,i)=>q.leader=ls[i%ls.length]);
+    const ms=shuffle(MONSTERS.map(m=>m[0]));this.mons=ms.splice(0,3);this.monDeck=ms;
+    this.log=[];this.ln=0;this.tb={bonus:0,nc:false,lu:false};this.ap=0;this.roll=null;this.rk=0;this.limbo=null;this.winner=null;this.why='';
+    this.pend={};this.pendAct=null;this.pid=0;this.an=0;this.uid=1;
+    this.P.forEach(q=>this.draw(q,5,true));this.turn=rnd(this.P.length);
+  }
+  L(x,to){this.log.push({x,to});this.ln++;if(this.log.length>150)this.log.shift();this.emit()}
+  emit(){if(this.dead||this._e)return;this._e=1;setTimeout(()=>{this._e=0;if(this.dead)return;for(const q of this.P){if(q.kind==='local')UI.setView(this.view(q.i));else if(q.kind==='remote')Net.sendTo(q,{t:'state',v:this.view(q.i)})}},0)}
+  view(s){const me=this.P[s];return{seat:s,code:this.code,turn:this.turn,ap:this.ap,act:(this.pendAct&&this.pendAct.seat===s)?this.pendAct.n:0,deck:this.deck.length,discN:this.disc.length,discTop:this.disc[this.disc.length-1]||null,mons:this.mons.slice(),monN:this.monDeck.length,limbo:this.limbo,roll:this.roll?JSON.parse(JSON.stringify(this.roll)):null,log:this.log.filter(l=>l.to==null||l.to===s).slice(-60).map(l=>l.x),ln:this.ln,winner:this.winner,why:this.why,tb:{...this.tb},waiting:Object.keys(this.pend).map(Number).filter(i=>i!==s),P:this.P.map(q=>({name:q.name,kind:q.kind,conn:q.conn,leader:q.leader,party:q.party.map(h=>({uid:h.uid,id:h.id,item:h.item,used:h.used})),slain:q.slain.slice(),hand:q.hand.length,protS:q.protS,protD:q.protD})),hand:me.hand.slice()}}
+  draw(q,n=1,quiet){const got=[];for(let k=0;k<n;k++){if(!this.deck.length){if(!this.disc.length)break;this.deck=shuffle(this.disc);this.disc=[];this.L('🔄 กองจั่วหมด — สับกองทิ้งกลับเป็นกองจั่วใหม่')}const c=this.deck.pop();q.hand.push(c);got.push(c);if(DEF[c].type==='mod'&&hasM(q,'modChain'))n++}
+    if(!quiet&&got.length){this.L(`🂠 ${q.name} จั่วการ์ด ${got.length} ใบ`);this.L(`คุณจั่วได้: ${got.map(c=>DEF[c].name).join(', ')}`,q.i)}return got}
+  async run(){
+    try{this.L('🌿 ประตูสู่ป่าหิมพานต์เปิดออก — การชิงชัยเริ่มต้นแล้ว!');
+      while(this.winner==null&&!this.dead){await this.doTurn();if(this.winner!=null||this.dead)break;this.turn=(this.turn+1)%this.P.length}
+      this.emit();
+    }catch(e){console.error(e);UI.fatal('กลไกเกมขัดข้อง: '+(e&&e.message||e))}}
+  async doTurn(){
+    const p=this.P[this.turn];p.protS=p.protD=false;p.party.forEach(h=>h.used=false);
+    this.tb={bonus:0,nc:false,lu:false};this.ap=3+(hasM(p,'extraAP')?1:0);
+    this.L(`⏳ ตาของ ${p.name}`);
+    while(this.ap>0&&this.winner==null&&!this.dead){const a=await this.getAct(p);if(this.dead)return;if(a.a==='end')break;await this.doAct(p,a);this.checkWin()}
+    this.ap=0;this.pendAct=null;
+    while(this.winner==null&&!this.dead&&p.hand.length>7)await this.discardChoose(p,1,'การ์ดในมือเกิน 7 ใบ — เลือกทิ้ง 1 ใบ');
+  }
+  checkWin(){if(this.winner!=null)return;for(const q of this.P){const s3=q.slain.length>=3,c6=clsSet(q).size>=6;if(s3||c6){this.winner=q.i;this.why=s3?'ปราบอสูรร้ายครบ 3 ตน':'รวบรวมทัพครบทั้ง 6 สาย';this.L(`🏆 ${q.name} ${this.why} และพิชิตป่าหิมพานต์!`);this.pend={};this.pendAct=null;this.emit();return}}}
+  legal(seat,a){const me=this.P[seat];return legalCore({isTurn:seat===this.turn&&this.winner==null,me,hand:me.hand,P:this.P,mons:this.mons,ap:this.ap,tb:this.tb,canDraw:this.deck.length+this.disc.length>0},a)}
+  getAct(p){if(p.kind==='ai')return sleep(AI_DELAY[p.diff]).then(()=>{if(this.dead)return{a:'end'};const a=AI.act(this,p);return this.legal(p.i,a)?a:{a:'end'}});
+    return new Promise(res=>{this.pendAct={seat:p.i,n:++this.an,res};this.emit()})}
+  submit(seat,a,n){const pa=this.pendAct;if(!pa||pa.seat!==seat||pa.n!==n)return 'ยังไม่ถึงตาของคุณ หรือคำสั่งนี้ถูกส่งไปแล้ว';
+    if(!a||typeof a!=='object')return 'คำสั่งไม่ถูกต้อง';const s={a:String(a.a),hi:a.hi|0,mi:a.mi|0,uid:a.uid|0};
+    if(!this.legal(seat,s))return 'การกระทำนี้ไม่ถูกต้องตามกติกา';this.pendAct=null;pa.res(s);this.emit();return null}
+  ask(q,pr){if(this.dead||this.winner!=null)return Promise.resolve(pr.def||0);pr.id=++this.pid;if(!pr.opts.length)return Promise.resolve(-1);
+    if(q.kind==='ai')return sleep(pr.ai&&pr.ai.t==='info'?60:AI_DELAY[q.diff]*.6).then(()=>{const v=AI.answer(this,q,pr);return(Number.isInteger(v)&&v>=0&&v<pr.opts.length)?v:(pr.def||0)});
+    return new Promise(res=>{let t=null;const rec={pr,fin:v=>{if(this.pend[q.i]!==rec)return;delete this.pend[q.i];clearTimeout(t);res(v);this.emit()}};this.pend[q.i]=rec;
+      if(pr.timeout)t=setTimeout(()=>rec.fin(pr.def||0),pr.timeout+2500);this.emit();this.sendPrompt(q,pr)})}
+  sendPrompt(q,pr){if(q.kind==='local')UI.prompt(pr).then(v=>this.answer(q.i,pr.id,v));else Net.sendTo(q,{t:'prompt',pr})}
+  answer(seat,id,v){const r=this.pend[seat];if(!r||r.pr.id!==id)return;if(!Number.isInteger(v)||v<0||v>=r.pr.opts.length)return;r.fin(v)}
+  resync(seat){this.emit();const r=this.pend[seat];if(r)Net.sendTo(this.P[seat],{t:'prompt',pr:r.pr})}
+  async doAct(p,a){switch(a.a){
+    case 'draw':this.ap--;this.draw(p,1);break;
+    case 'redraw':this.ap-=3;this.disc.push(...p.hand);p.hand=[];this.L(`♻️ ${p.name} ทิ้งการ์ดทั้งมือแล้วจั่วใหม่ 5 ใบ`);this.draw(p,5,true);break;
+    case 'play':{this.ap--;const id=p.hand.splice(a.hi,1)[0];await this.playCard(p,id);break}
+    case 'roll':{this.ap--;await this.heroRoll(p,p.party.find(h=>h.uid===a.uid));break}
+    case 'atk':this.ap-=2;await this.attack(p,a.mi);break;
+    case 'leader':{this.ap--;this.tb.lu=true;const q=await this.pickPlayer(p,q=>q.hand.length>0,'พญาวานรกรเงา: เลือกผู้เล่นที่จะฉกการ์ด');if(q)this.pull(p,q,1);break}}}
+  async pickPlayer(p,f,title,k){const qs=this.P.filter(q=>q!==p&&f(q));if(!qs.length){this.L('ไม่มีผู้เล่นที่เป็นเป้าหมายได้');return null}if(qs.length===1)return qs[0];
+    const v=await this.ask(p,{title,opts:qs.map(q=>({l:`${q.name} (มือ ${q.hand.length} · ทัพ ${q.party.length})`,s:q.i})),ai:{t:'player',k}});return qs[v]||qs[0]}
+  async pickHero(p,f,title,t='harm',item=null){const L=[];this.P.forEach(q=>q.party.forEach(h=>{if(f(q,h))L.push([q,h])}));if(!L.length){this.L('ไม่มีขุนพลที่เป็นเป้าหมายได้');return null}
+    const v=L.length===1?0:await this.ask(p,{title,opts:L.map(([q,h])=>({l:q.name,c:h.id,it:h.item,s:q.i})),ai:{t,item}});return L[v]||L[0]}
+  async pickHand(q,title,f=()=>true,pass,t='lose'){const idx=[];q.hand.forEach((c,i)=>{if(f(c))idx.push(i)});if(!idx.length)return -1;
+    const opts=idx.map(i=>({c:q.hand[i]}));if(pass)opts.unshift({l:pass});const v=await this.ask(q,{title,opts,ai:{t},def:0});
+    if(pass){if(!(v>0))return -1;return idx[v-1]}return idx[v]??idx[0]}
+  async discardChoose(q,n,title){for(let k=0;k<n;k++){const i=await this.pickHand(q,title);if(i<0)break;const c=q.hand.splice(i,1)[0];this.disc.push(c);this.L(`🗑️ ${q.name} ทิ้ง ${DEF[c].name}`)}}
+  pull(p,q,n){const got=[];for(let k=0;k<n&&q.hand.length;k++){const c=q.hand.splice(rnd(q.hand.length),1)[0];p.hand.push(c);got.push(c)}
+    if(got.length){this.L(`🫳 ${p.name} ฉกการ์ด ${got.length} ใบจาก ${q.name}`);const nm=got.map(c=>DEF[c].name).join(', ');this.L(`คุณได้: ${nm}`,p.i);this.L(`คุณเสีย: ${nm}`,q.i)}return got}
+  decoy(q,h){if(h.item==='i_doll'){this.disc.push('i_doll');h.item=null;this.L(`🪆 หุ่นพยนต์ของ ${DEF[h.id].name} รับเคราะห์แทน`);return true}return false}
+  steal(p,t){if(!t)return false;const[q,h]=t;if(q===p)return false;if(q.protS){this.L(`🛡️ ทัพของ ${q.name} ได้รับการคุ้มกัน ชิงตัวไม่ได้`);return false}
+    const i=q.party.indexOf(h);if(i<0)return false;q.party.splice(i,1);p.party.push(h);this.L(`🪢 ${p.name} ชิงตัว ${DEF[h.id].name} จาก ${q.name}`);return true}
+  async destroy(p,t,take){if(!t)return;const[q,h]=t;if(q.protD||hasM(q,'unslayable')){this.L(`🛡️ ${DEF[h.id].name} ได้รับการคุ้มกัน ทำลายไม่ได้`);return}
+    if(hasM(p,'slayToSteal')&&q!==p&&!q.protS){const v=await this.ask(p,{title:'เสือเขี้ยวดาบ: ชิงตัวมาแทนการทำลายหรือไม่?',show:[h.id],opts:[{l:'ทำลาย'},{l:'ชิงตัวมาแทน'}],ai:{t:'yes'}});if(v===1){this.steal(p,t);return}}
+    if(this.decoy(q,h))return;const i=q.party.indexOf(h);if(i<0)return;q.party.splice(i,1);this.disc.push(h.id);
+    if(h.item){if(take){p.hand.push(h.item);this.L(`${p.name} ได้ ${DEF[h.item].name} เข้ามือ`)}else this.disc.push(h.item);h.item=null}
+    this.L(`💥 ${p.name} ทำลาย ${DEF[h.id].name} ของ ${q.name}`);if(hasM(q,'lossDraw'))this.draw(q,1)}
+  async sacrifice(q,n){for(let k=0;k<n;k++){if(!q.party.length)break;const t=await this.pickHero(q,o=>o===q,`${q.name}: เลือกขุนพลที่จะสังเวย`,'lose');if(!t)break;const h=t[1];if(this.decoy(q,h))continue;
+    q.party.splice(q.party.indexOf(h),1);this.disc.push(h.id);if(h.item){this.disc.push(h.item);h.item=null}this.L(`🩸 ${q.name} สังเวย ${DEF[h.id].name}`)}}
+  async searchDisc(p,type){const L=[...new Set(this.disc.filter(c=>DEF[c].type===type))];if(!L.length){this.L('ไม่มีการ์ดที่ค้นหาได้ในกองทิ้ง');return}
+    const v=L.length===1?0:await this.ask(p,{title:`เลือก${TYPE_LABEL[type]}จากกองทิ้ง`,opts:L.map(c=>({c})),ai:{t:'gain'}});const c=L[v]??L[0];
+    this.disc.splice(this.disc.lastIndexOf(c),1);p.hand.push(c);this.L(`📜 ${p.name} นำ ${DEF[c].name} จากกองทิ้งเข้ามือ`)}
+  slotFree(){return this.P.some(q=>q.party.some(h=>!h.item))}
+  async offerPlay(p,c){if(!p.hand.includes(c))return false;const d=DEF[c];if(d.type==='item'&&!this.slotFree())return false;
+    const v=await this.ask(p,{title:`เล่น ${d.name} ทันที? (ไม่ใช้แต้มบารมี)`,show:[c],opts:[{l:'ไม่เล่น'},{l:'เล่นเลย!'}],ai:{t:d.type==='magic'?'cast':'yes',c}});
+    if(v!==1)return false;const i=p.hand.indexOf(c);if(i<0)return false;p.hand.splice(i,1);return await this.playCard(p,c)}
+  async playFree(p,types,title){const ok=c=>types.includes(DEF[c].type)&&(DEF[c].type!=='item'||this.slotFree());const i=await this.pickHand(p,title,ok,'ไม่เล่น','gain');if(i<0)return false;const c=p.hand.splice(i,1)[0];return await this.playCard(p,c)}
+  async playCard(p,id){const d=DEF[id];let tgt=null;
+    if(d.type==='item'){tgt=await this.pickHero(p,(q,h)=>!h.item,`สวม ${d.name} ให้ขุนพลใบใด?`,d.cursed?'curse':'equip',id);if(!tgt){p.hand.push(id);return false}}
+    this.limbo={id,by:p.i};this.L(`${d.type==='hero'?'✨':d.type==='magic'?'🔮':'💠'} ${p.name} เล่น ${d.name}${tgt?` → ${DEF[tgt[1].id].name} (${tgt[0].name})`:''}`);
+    const ch=await this.challenge(p,id);this.limbo=null;
+    if(ch){this.disc.push(id);this.L(`⚔️ ${d.name} ถูกประลองตก และถูกทิ้ง`);return false}
+    if(d.type==='hero'){const h={uid:this.uid++,id,item:null,used:false};p.party.push(h);this.L(`✨ ${d.name} เข้าร่วมทัพของ ${p.name}`);this.checkWin();if(this.winner!=null)return true;
+      const v=await this.ask(p,{title:`ทอยใช้พลังของ ${d.name} ทันที? (ไม่ใช้แต้มบารมี)`,sub:`ต้องทอยได้ ${d.req} ขึ้นไป`,show:[id],opts:[{l:'ไว้ก่อน'},{l:'🎲 ทอยเลย!'}],ai:{t:'rollnow',h:h.uid},def:0});
+      if(v===1)await this.heroRoll(p,h)}
+    else if(d.type==='item'){const[q,h]=tgt;if(q.party.includes(h)&&!h.item){h.item=id;this.L(`💠 ${DEF[h.id].name} สวม ${d.name}`);if(hasM(p,'itemDraw'))this.draw(p,1)}else this.disc.push(id)}
+    else if(d.type==='magic'){await this.magic(p,id);this.disc.push(id);if(DEF[p.leader].fx==='castDraw')this.draw(p,1);if(hasM(p,'magicDraw'))this.draw(p,1)}
+    return true}
+  mkRoll(q,kind,who,ex=[]){const bon=[...ex],L=DEF[q.leader].fx;
+    if(kind==='chal'){if(L==='chal2')bon.push({l:'แม่ทัพ',v:2});if(hasM(q,'chalPlus'))bon.push({l:'ปักษาอสนี',v:1})}
+    if(kind==='hero'){if(L==='hero1')bon.push({l:'แม่ทัพ',v:1});if(hasM(q,'heroPlus'))bon.push({l:'กบยักษ์',v:1})}
+    if(kind==='atk'&&L==='atk1')bon.push({l:'แม่ทัพ',v:1});
+    if(hasM(q,'allPlus'))bon.push({l:'มังกรทมิฬ',v:1});
+    if(this.turn===q.i&&this.tb.bonus)bon.push({l:'พรประจำตา',v:this.tb.bonus});
+    return{s:q.i,who,dice:[d6(),d6()],bon,mods:[]}}
+  async rollOut(title,rolls){this.roll={k:++this.rk,title,rolls,res:null,ok:null};this.emit();await sleep(1300);await this.modWindow(rolls)}
+  async endRoll(res,ok){if(!this.roll)return;this.roll.res=res;this.roll.ok=ok;this.emit();await sleep(1500);this.roll=null;this.emit()}
+  async modWindow(rolls){const n=this.P.length;let guard=0;
+    for(;;){let any=false;
+      for(let k=0;k<n;k++){if(this.dead||this.winner!=null)return;const q=this.P[(this.turn+k)%n];if(!q.hand.some(c=>DEF[c].type==='mod'))continue;
+        const opts=[{l:'ไม่ใช้พลังเสริม'}],seen=new Set();
+        q.hand.forEach(c=>{const d=DEF[c];if(d.type!=='mod'||seen.has(c))return;seen.add(c);d.vals.forEach(v=>{const vv=v+(DEF[q.leader].fx==='modAmp'?Math.sign(v):0);rolls.forEach((r,ri)=>opts.push({c,v:vv,ri,l:`${sg(vv)} → ${r.who}`}))})});
+        const a=await this.ask(q,{kind:'react',title:'ใช้การ์ดพลังเสริมกับการทอยนี้?',sub:rolls.map(r=>`${r.who}: ${tot(r)}${r.need?` (ต้องการ ${r.need})`:''}`).join(' | '),opts,def:0,timeout:12000,ai:{t:'mod'}});
+        if(!(a>0))continue;const o=opts[a],hi=q.hand.indexOf(o.c);if(hi<0)continue;q.hand.splice(hi,1);this.disc.push(o.c);
+        const r=rolls[o.ri];r.mods.push({l:DEF[o.c].name,v:o.v});if(hasM(this.P[r.s],'modBoost'))r.bon.push({l:'นางพญาวังวน',v:1});
+        this.L(`🔮 ${q.name} ใช้ ${DEF[o.c].name} ${sg(o.v)} กับ ${r.who}`);this.P.forEach(z=>{if(hasM(z,'modDraw'))this.draw(z,1)});any=true;this.emit();await sleep(500)}
+      if(!any||++guard>25)break}}
+  async challenge(p,id){const d=DEF[id];if(this.tb.nc&&this.turn===p.i)return false;if(d.type==='item'&&hasM(p,'itemShield'))return false;const n=this.P.length;
+    for(let k=1;k<n;k++){const q=this.P[(p.i+k)%n];if(!q.hand.includes('c_duel'))continue;
+      const v=await this.ask(q,{kind:'react',title:`${p.name} กำลังเล่น ${d.name}`,sub:'จะใช้ "คำท้าประลอง" ขัดขวางหรือไม่?',show:[id],opts:[{l:'ปล่อยผ่าน'},{l:'⚔️ ท้าประลอง!'}],def:0,timeout:12000,ai:{t:'chal',by:p.i,c:id}});
+      if(v!==1)continue;const j=q.hand.indexOf('c_duel');if(j<0)continue;q.hand.splice(j,1);this.disc.push('c_duel');this.L(`⚔️ ${q.name} ท้าประลอง ${p.name}!`);
+      if(hasM(p,'chalTax'))await this.discardChoose(q,1,'ค้างคาวปีกโลหิต: ทิ้งการ์ด 1 ใบ');
+      const A=this.mkRoll(q,'chal',`${q.name} (ผู้ท้า)`),B=this.mkRoll(p,'chal',`${p.name} (ผู้ถูกท้า)`);
+      await this.rollOut(`การประลอง: ${d.name}`,[A,B]);const win=tot(A)>=tot(B);
+      this.L(`🎲 ประลอง ${tot(A)} ต่อ ${tot(B)} — ${win?q.name:p.name} ชนะ`);await this.endRoll(win?`${q.name} ชนะการประลอง!`:`${p.name} ป้องกันสำเร็จ!`,!win);return win}
+    return false}
+  async heroRoll(p,h){if(!h||!p.party.includes(h))return;h.used=true;const d=DEF[h.id];if(h.item==='i_seal'){this.L('📿 ยันต์ผนึกพลัง — ใช้พลังไม่ได้');return}
+    const ex=[];if(h.item==='i_ring')ex.push({l:'แหวนนพเก้า',v:2});if(h.item==='i_snake')ex.push({l:'เนตรอสรพิษ',v:-2});
+    const r=this.mkRoll(p,'hero',`${p.name}: ${d.name}`,ex);r.need=d.req;
+    await this.rollOut(`ทอยใช้พลัง ${d.name} (ต้องได้ ≥ ${d.req})`,[r]);const ok=tot(r)>=d.req;
+    this.L(`🎲 ${d.name}: ${tot(r)} ${ok?'≥':'<'} ${d.req} — ${ok?'พลังทำงาน!':'ล้มเหลว'}`);await this.endRoll(ok?'สำเร็จ! พลังทำงาน':'ไม่สำเร็จ',ok);
+    if(this.dead||this.winner!=null)return;
+    if(ok){await this.heroFx(p,h);if(hasM(p,'heroDraw'))this.draw(p,1);if(h.item==='i_shiny')await this.discardChoose(p,1,'เหรียญทองต้องสาป: ทิ้งการ์ด 1 ใบ')}
+    else if(h.item==='i_rusty')this.draw(p,1)}
+  async attack(p,mi){const m=DEF[this.mons[mi]];if(!m)return;const r=this.mkRoll(p,'atk',`${p.name} โจมตี`);r.need=m.slay;r.fail=m.fail;
+    await this.rollOut(`โจมตี ${m.name} (ปราบ ≥${m.slay} · พ่าย ≤${m.fail})`,[r]);const t=tot(r);
+    if(t>=m.slay){p.slain.push(m.id);this.mons[mi]=this.monDeck.pop()||null;this.L(`👹 ${p.name} ปราบ ${m.name} สำเร็จ! (${t})`);await this.endRoll(`ปราบ ${m.name} สำเร็จ!`,true)}
+    else if(t<=m.fail){this.L(`☠️ ${p.name} พ่ายแพ้ต่อ ${m.name} (${t}) — ${PEN[m.pen]}`);await this.endRoll(`พ่ายแพ้! ${PEN[m.pen]}`,false);
+      if(m.pen==='sac1')await this.sacrifice(p,1);else if(m.pen==='sac2')await this.sacrifice(p,2);else await this.discardChoose(p,2,`${m.name}: ทิ้งการ์ด 2 ใบ`)}
+    else{this.L(`${m.name} ยังยืนหยัด (${t}) — ไม่มีผลใด ๆ`);await this.endRoll('อสูรยังไม่ล้ม — ไม่มีผล',null)}}
+  async heroFx(p,h){const nm=DEF[h.id].name,oppH=q=>q!==p,PH=t=>this.pickHero(p,oppH,t||'เลือกขุนพลที่จะทำลาย');
+    switch(DEF[h.id].fx){
+      case 'slay1':await this.destroy(p,await PH());break;
+      case 'grabHero2':{const q=await this.pickPlayer(p,q=>q.hand.length>0,'เลือกผู้เล่นที่จะฉกการ์ด');if(!q)break;const g=this.pull(p,q,1);if(g[0]&&DEF[g[0]].type==='hero')this.pull(p,q,1);break}
+      case 'allDiscardPick':{const pool=[];for(const q of this.P){if(q===p||!q.hand.length)continue;const i=await this.pickHand(q,`${nm}: เลือกทิ้งการ์ด 1 ใบ`);if(i>=0){const c=q.hand.splice(i,1)[0];pool.push(c);this.L(`🗑️ ${q.name} ทิ้ง ${DEF[c].name}`)}}
+        if(!pool.length)break;const v=pool.length===1?0:await this.ask(p,{title:'เลือก 1 ใบจากที่ถูกทิ้งเข้ามือ',opts:pool.map(c=>({c})),ai:{t:'gain'}});const c=pool.splice(v,1)[0];p.hand.push(c);this.disc.push(...pool);this.L(`${p.name} เก็บ ${DEF[c].name} เข้ามือ`);break}
+      case 'grabChal2':{const q=await this.pickPlayer(p,q=>q.hand.length>0,'เลือกผู้เล่นที่จะฉกการ์ด');if(!q)break;const g=this.pull(p,q,1);if(g[0]==='c_duel')this.pull(p,q,1);break}
+      case 'force2disc':{const q=await this.pickPlayer(p,q=>q.hand.length>0,'เลือกผู้เล่นที่ต้องทิ้งการ์ด 2 ใบ');if(q)await this.discardChoose(q,2,`${nm}: เลือกทิ้งการ์ด`);break}
+      case 'draw2Reveal':{const g=this.draw(p,2);if(g.includes('c_duel')&&this.P.some(q=>q!==p&&q.party.length)){const v=await this.ask(p,{title:'เปิดเผยการ์ดประลองเพื่อทำลายขุนพล 1 ใบ?',show:['c_duel'],opts:[{l:'ไม่'},{l:'เปิดเผยและทำลาย'}],ai:{t:'yes'}});if(v===1){this.L(`${p.name} เปิดเผยคำท้าประลอง`);await this.destroy(p,await PH())}}break}
+      case 'discToSlay':for(let k=0;k<3;k++){if(!this.P.some(q=>q!==p&&q.party.length)||!p.hand.length)break;const i=await this.pickHand(p,`ทิ้งการ์ดเพื่อทำลายขุนพล (${k+1}/3)`,()=>true,'พอแล้ว','qi');if(i<0)break;const c=p.hand.splice(i,1)[0];this.disc.push(c);this.L(`🗑️ ${p.name} ทิ้ง ${DEF[c].name}`);await this.destroy(p,await PH())}break;
+      case 'fighterTax':for(const q of this.P)if(q!==p&&q.party.some(x=>heroCls(x)==='F'))await this.discardChoose(q,1,`${nm}: ทิ้งการ์ด 1 ใบ`);break;
+      case 'swapHands':{const q=await this.pickPlayer(p,()=>true,'เลือกผู้เล่นที่จะสลับมือด้วย','hand');if(q){const t=p.hand;p.hand=q.hand;q.hand=t;this.L(`🔁 ${p.name} สลับการ์ดทั้งมือกับ ${q.name}`)}break}
+      case 'drawPlayHero':this.draw(p,1);await this.playFree(p,['hero'],'เล่นขุนพลจากมือทันที?');break;
+      case 'tribute':for(const q of this.P){if(q===p||!q.hand.length)continue;const i=await this.pickHand(q,`เลือกการ์ด 1 ใบมอบให้ ${p.name}`);if(i>=0){const c=q.hand.splice(i,1)[0];p.hand.push(c);this.L(`🎁 ${q.name} มอบการ์ดให้ ${p.name}`);this.L(`คุณได้รับ ${DEF[c].name}`,p.i)}}break;
+      case 'grabPlayHero':{const q=await this.pickPlayer(p,q=>q.hand.length>0,'เลือกผู้เล่นที่จะฉกการ์ด');if(!q)break;const g=this.pull(p,q,1);if(g[0]&&DEF[g[0]].type==='hero')await this.offerPlay(p,g[0]);break}
+      case 'drawHeroPlay':{const g=this.draw(p,1);if(g[0]&&DEF[g[0]].type==='hero')await this.offerPlay(p,g[0]);break}
+      case 'sleep':this.L('😴 ซซซ... ไม่มีอะไรเกิดขึ้น');break;
+      case 'draw2':this.draw(p,2);break;
+      case 'swapSeat':{const q=await this.pickPlayer(p,q=>q.party.length>0,'เลือกผู้เล่นที่จะแลกตัวขุนพล');if(!q)break;const t=await this.pickHero(p,o=>o===q,'เลือกขุนพลที่จะชิงตัว');
+        if(t&&this.steal(p,t)&&p.party.includes(h)){p.party.splice(p.party.indexOf(h),1);q.party.push(h);this.L(`${nm} ย้ายไปอยู่ทัพของ ${q.name}`)}break}
+      case 'guardSteal':p.protS=true;this.L(`🛡️ ทัพของ ${p.name} ถูกชิงตัวไม่ได้จนถึงตาถัดไป`);break;
+      case 'reviveHero':await this.searchDisc(p,'hero');break;
+      case 'liftCurse':{const t=await this.pickHero(p,(o,x)=>o===p&&x.item&&DEF[x.item].cursed,'เลือกขุนพลที่จะปลดคำสาป','first');if(t){p.hand.push(t[1].item);this.L(`✨ ${p.name} ปลดคำสาป ${DEF[t[1].item].name}`);t[1].item=null}break}
+      case 'noChal':this.tb.nc=true;this.L('🛡️ การ์ดที่เล่นในตานี้ถูกประลองไม่ได้');break;
+      case 'guardSlay':p.protD=true;this.L(`🛡️ ทัพของ ${p.name} ถูกทำลายไม่ได้จนถึงตาถัดไป`);break;
+      case 'reviveMod':await this.searchDisc(p,'mod');break;
+      case 'bless5':this.tb.bonus+=5;this.L('🌟 +5 ทุกการทอยจนจบตานี้');break;
+      case 'bless3':this.tb.bonus+=3;this.L('🌟 +3 ทุกการทอยจนจบตานี้');break;
+      case 'scry3':{const top=[];for(let k=0;k<3&&this.deck.length;k++)top.push(this.deck.pop());if(!top.length)break;const v=await this.ask(p,{title:'เลือก 1 ใบเข้ามือ (ที่เหลือวางคืนกองจั่ว)',opts:top.map(c=>({c})),ai:{t:'gain'}});p.hand.push(top.splice(v,1)[0]);this.deck.push(...top.reverse());this.L(`👁️ ${p.name} เลือกการ์ดจากยอดกองจั่ว`);break}
+      case 'playItemDraw':await this.playFree(p,['item'],'เล่นเครื่องรางจากมือทันที?');this.draw(p,1);break;
+      case 'reviveItem':await this.searchDisc(p,'item');break;
+      case 'draw2Item':{const g=this.draw(p,2),it=g.filter(c=>DEF[c].type==='item'&&p.hand.includes(c));if(it.length&&this.slotFree()){const v=await this.ask(p,{title:'เล่นเครื่องรางที่จั่วได้ทันที?',opts:[{l:'ไม่เล่น'},...it.map(c=>({c}))],ai:{t:'gain'}});if(v>0){const c=it[v-1],i=p.hand.indexOf(c);if(i>=0){p.hand.splice(i,1);await this.playCard(p,c)}}}break}
+      case 'slayDraw':await this.destroy(p,await PH());this.draw(p,1);break;
+      case 'peek':{const q=await this.pickPlayer(p,q=>q.hand.length>0,'เลือกผู้เล่นที่จะดูการ์ดในมือ');if(q){this.L(`👁️ ${p.name} แอบดูมือของ ${q.name}`);await this.ask(p,{title:`การ์ดในมือของ ${q.name}`,show:q.hand.slice(),opts:[{l:'รับทราบ'}],ai:{t:'info'}})}break}
+      case 'draw3disc1':this.draw(p,3);await this.discardChoose(p,1,'เลือกทิ้งการ์ด 1 ใบ');break;
+      case 'fill7':if(p.hand.length<7)this.draw(p,7-p.hand.length);break;
+      case 'steal1':this.steal(p,await this.pickHero(p,oppH,'เลือกขุนพลที่จะชิงตัว'));break;
+      case 'stealGrab':{const q=await this.pickPlayer(p,q=>q.party.length>0||q.hand.length>0,'เลือกผู้เล่น');if(!q)break;if(q.party.length)this.steal(p,await this.pickHero(p,o=>o===q,'เลือกขุนพลที่จะชิงตัว'));this.pull(p,q,1);break}
+      case 'grab2give':{const q=await this.pickPlayer(p,q=>q.hand.length>0,'เลือกผู้เล่นที่จะฉกการ์ด 2 ใบ');if(q){this.pull(p,q,2);this.draw(q,1)}break}
+      case 'slayTakeItem':await this.destroy(p,await PH(),true);break;
+      case 'peekTake':{const q=await this.pickPlayer(p,q=>q.hand.length>0,'เลือกผู้เล่นที่จะดูมือ');if(!q)break;const v=await this.ask(p,{title:`เลือก 1 ใบจากมือของ ${q.name}`,opts:q.hand.map(c=>({c})),ai:{t:'gain'}});const c=q.hand.splice(v,1)[0];if(c){p.hand.push(c);this.L(`🫳 ${p.name} หยิบการ์ด 1 ใบจากมือ ${q.name}`);this.L(`คุณเสีย ${DEF[c].name}`,q.i)}break}
+      case 'grab2drop1':{const q=await this.pickPlayer(p,q=>q.hand.length>0,'เลือกผู้เล่นที่จะฉกการ์ด 2 ใบ');if(!q)break;const g=this.pull(p,q,2);if(g.length){const v=g.length===1?0:await this.ask(p,{title:'เลือกทิ้ง 1 ใบจากที่ฉกมา',opts:g.map(c=>({c})),ai:{t:'lose'}});const c=g[v]??g[0],i=p.hand.lastIndexOf(c);if(i>=0){p.hand.splice(i,1);this.disc.push(c);this.L(`🗑️ ${p.name} ทิ้ง ${DEF[c].name}`)}}break}
+      case 'grabPlayItem':{const q=await this.pickPlayer(p,q=>q.hand.length>0,'เลือกผู้เล่นที่จะฉกการ์ด');if(!q)break;const g=this.pull(p,q,1);if(g[0]&&DEF[g[0]].type==='item')await this.offerPlay(p,g[0]);break}
+      case 'tricksterTax':for(const q of this.P)if(q!==p&&q.hand.length&&q.party.some(x=>heroCls(x)==='T'))this.pull(p,q,1);break;
+      case 'reviveMagic':await this.searchDisc(p,'magic');break;
+      case 'grabCastMagic':{const q=await this.pickPlayer(p,q=>q.hand.length>0,'เลือกผู้เล่นที่จะฉกการ์ด');if(!q)break;const g=this.pull(p,q,1);if(g[0]&&DEF[g[0]].type==='magic')await this.offerPlay(p,g[0]);break}
+      case 'slay2':await this.destroy(p,await PH('เลือกขุนพลที่จะทำลาย (1/2)'));await this.destroy(p,await PH('เลือกขุนพลที่จะทำลาย (2/2)'));break;
+      case 'forceSac':{const q=await this.pickPlayer(p,q=>q.party.length>0,'เลือกผู้เล่นที่ต้องสังเวยขุนพล');if(q)await this.sacrifice(q,1);break}
+      case 'drawCast':{const g=this.draw(p,1);if(g[0]&&DEF[g[0]].type==='magic'){if(await this.offerPlay(p,g[0]))this.draw(p,1)}break}
+      case 'allSac':for(const q of this.P)if(q!==p&&q.party.length)await this.sacrifice(q,1);break;
+      case 'stealSlay':this.steal(p,await this.pickHero(p,oppH,'เลือกขุนพลที่จะชิงตัว'));await this.destroy(p,await PH());break;
+      case 'stealRoll':{const t=await this.pickHero(p,oppH,'เลือกขุนพลที่จะชิงตัวแล้วใช้พลัง');if(t&&this.steal(p,t))await this.heroRoll(p,t[1]);break}
+    }}
+  async magic(p,id){const oppH=q=>q!==p;switch(DEF[id].fx){
+    case 'reviveHero':await this.searchDisc(p,'hero');break;
+    case 'draw3disc1':this.draw(p,3);await this.discardChoose(p,1,'เลือกทิ้งการ์ด 1 ใบ');break;
+    case 'discSlay':await this.discardChoose(p,1,'ค่าร่ายมนตร์: ทิ้งการ์ด 1 ใบ');await this.destroy(p,await this.pickHero(p,oppH,'เลือกขุนพลที่จะทำลาย'));break;
+    case 'bless2':this.tb.bonus+=2;this.L('🌟 +2 ทุกการทอยจนจบตานี้');break;
+    case 'disc2Steal':await this.discardChoose(p,2,'ค่าร่ายมนตร์: ทิ้งการ์ด');this.steal(p,await this.pickHero(p,oppH,'เลือกขุนพลที่จะชิงตัว'));break;
+    case 'trade':{const q=await this.pickPlayer(p,q=>q.party.length>0,'เลือกผู้เล่นที่จะสลับวิญญาณ');if(!q)break;const t=await this.pickHero(p,o=>o===q,'เลือกขุนพลที่จะชิงตัว');
+      if(t&&this.steal(p,t)){const g=await this.pickHero(p,(o,x)=>o===p&&x!==t[1],`เลือกขุนพลที่จะมอบให้ ${q.name}`,'lose');if(g){p.party.splice(p.party.indexOf(g[1]),1);q.party.push(g[1]);this.L(`${DEF[g[1].id].name} ย้ายไปอยู่ทัพของ ${q.name}`)}}break}
+    case 'stormItems':this.P.forEach(q=>q.party.forEach(x=>{if(x.item){q.hand.push(x.item);x.item=null}}));this.L('🌪️ พายุหิมพานต์พัดเครื่องรางทุกชิ้นกลับสู่มือเจ้าของ');break;
+    case 'returnItem':{const t=await this.pickHero(p,(q,x)=>!!x.item,'เลือกเครื่องรางที่จะคืนสู่มือเจ้าของทัพ','wind');if(t){t[0].hand.push(t[1].item);this.L(`🍃 ${DEF[t[1].item].name} กลับสู่มือของ ${t[0].name}`);t[1].item=null}this.draw(p,1);break}
+  }}
+}
+
+/* ============== AI ============== */
+const AI={
+  val(c){const d=DEF[c];if(!d)return 0;if(d.type==='hero')return 5+d.req/4;if(d.type==='item')return d.cursed?2:3.5;return{mod:3.2,chal:4,magic:4.5}[d.type]||1},
+  threat(e,q){const c=clsSet(q).size;return q.slain.length*3.2+c*1.2+q.party.length*.5+(q.slain.length>=2?4:0)+(c>=5?4:0)},
+  rollBon(e,q,kind,h){let b=0;const L=DEF[q.leader].fx;if(kind==='hero'){if(L==='hero1')b++;if(hasM(q,'heroPlus'))b++;if(h&&h.item==='i_ring')b+=2;if(h&&h.item==='i_snake')b-=2}if(kind==='atk'&&L==='atk1')b++;if(hasM(q,'allPlus'))b++;if(e.turn===q.i)b+=e.tb.bonus;return b},
+  useful(e,p,fx){const oH=e.P.some(q=>q!==p&&q.party.length),oC=e.P.some(q=>q!==p&&q.hand.length),inD=t=>e.disc.some(c=>DEF[c].type===t);
+    if(['slay1','slayDraw','slayTakeItem','slay2','discSlay','discToSlay','steal1','stealSlay','stealRoll','swapSeat','stealGrab','disc2Steal','trade','forceSac','allSac'].includes(fx))return oH;
+    if(['grabHero2','grabChal2','grabPlayHero','grab2give','peekTake','grab2drop1','grabPlayItem','grabCastMagic','peek','force2disc','tribute','allDiscardPick'].includes(fx))return oC;
+    if(fx==='swapHands')return e.P.some(q=>q!==p&&q.hand.length>p.hand.length+1);
+    if(fx==='reviveHero')return inD('hero');if(fx==='reviveMod')return inD('mod');if(fx==='reviveItem')return inD('item');if(fx==='reviveMagic')return inD('magic');
+    if(fx==='liftCurse')return p.party.some(h=>h.item&&DEF[h.item].cursed);
+    if(fx==='stormItems')return e.P.some(q=>q.party.some(h=>h.item&&(q===p?DEF[h.item].cursed:!DEF[h.item].cursed)));
+    if(fx==='returnItem')return e.P.some(q=>q.party.some(h=>h.item));
+    if(fx==='sleep')return false;if(fx==='fill7')return p.hand.length<6;
+    if(['bless5','bless3','bless2'].includes(fx))return e.ap>=2;
+    if(fx==='fighterTax')return e.P.some(q=>q!==p&&q.hand.length&&q.party.some(h=>heroCls(h)==='F'));
+    if(fx==='tricksterTax')return e.P.some(q=>q!==p&&q.hand.length&&q.party.some(h=>heroCls(h)==='T'));
+    if(fx==='playItemDraw')return true;return true},
+  itemScore(e,p,c){const d=DEF[c],free=q=>q.party.filter(h=>!h.item);if(d.mask)return free(p).some(h=>gainsClass(p,h,d.mask))?62:0;if(d.cursed)return e.P.some(q=>q!==p&&free(q).length)?32:0;return free(p).length?27:0},
+  act(e,p){const D=p.diff,noise=D==='easy'?28:D==='normal'?8:2,C=[],add=(a,s)=>{if(e.legal(p.i,a))C.push([a,s+Math.random()*noise])},cs=clsSet(p);
+    const mods=p.hand.filter(c=>DEF[c].type==='mod').length;
+    e.mons.forEach((m,mi)=>{if(!m)return;const M=DEF[m],ch=Math.min(1,P2(M.slay-this.rollBon(e,p,'atk'))+(D==='hard'?mods*.07:0));if(ch>=(D==='easy'?.3:D==='normal'?.42:.36))add({a:'atk',mi},55+ch*60+p.slain.length*12)});
+    p.hand.forEach((c,hi)=>{const d=DEF[c];
+      if(d.type==='hero'){let s=48+(cs.has(d.cls)?0:24)+d.req*.4;if(D==='hard'&&e.ap>=3&&e.mons.some(m=>m&&!meets(p,DEF[m])&&meets({...p,party:[...p.party,{id:c,item:null}]},DEF[m])))s+=20;add({a:'play',hi},s)}
+      else if(d.type==='magic'){if(this.useful(e,p,d.fx))add({a:'play',hi},36+(d.fx==='discSlay'||d.fx==='disc2Steal'?6:0))}
+      else if(d.type==='item'){const s=this.itemScore(e,p,c);if(s)add({a:'play',hi},s)}});
+    p.party.forEach(h=>{if(h.used||h.item==='i_seal')return;const d=DEF[h.id];if(!this.useful(e,p,d.fx))return;const ch=P2(d.req-this.rollBon(e,p,'hero',h));if(ch>=(D==='easy'?.2:.3))add({a:'roll',uid:h.uid},18+ch*42)});
+    add({a:'leader'},30);add({a:'draw'},22);if(p.hand.length<=1&&e.ap===3)add({a:'redraw'},25);add({a:'end'},D==='easy'?6:1);
+    C.sort((a,b)=>b[1]-a[1]);return C[0]?C[0][0]:{a:'end'}},
+  answer(e,q,pr){const t=pr.ai&&pr.ai.t,O=pr.opts,D=q.diff,best=f=>{let bi=0,bv=-1e9;O.forEach((o,i)=>{const v=f(o,i);if(v>bv){bv=v;bi=i}});return bi};
+    switch(t){
+      case 'info':case 'first':return 0;
+      case 'yes':return 1;
+      case 'cast':return this.useful(e,q,DEF[pr.ai.c].fx)?1:0;
+      case 'rollnow':{const h=q.party.find(x=>x.uid===pr.ai.h);if(!h)return 0;const d=DEF[h.id];return(this.useful(e,q,d.fx)&&P2(d.req-this.rollBon(e,q,'hero',h))>=.25)?1:0}
+      case 'player':return best(o=>(pr.ai.k==='hand'?e.P[o.s].hand.length:this.threat(e,e.P[o.s]))+Math.random()*(D==='easy'?6:.3));
+      case 'harm':return best(o=>o.s==null?-50:(o.s===q.i?-100:this.threat(e,e.P[o.s])*2+(o.c?DEF[o.c].req*.1:0))+Math.random()*(D==='easy'?6:.2));
+      case 'gain':return best(o=>o.c?this.val(o.c):-1);
+      case 'lose':return best(o=>o.c?-this.val(o.c):-100);
+      case 'qi':{const lo=O.map((o,i)=>[i,o.c?this.val(o.c):99]).filter(x=>x[0]>0).sort((a,b)=>a[1]-b[1])[0];return lo&&lo[1]<5?lo[0]:0}
+      case 'equip':{const it=DEF[pr.ai.item||''];return best(o=>{if(o.s!==q.i)return -100;const h=q.party.find(x=>x.id===o.c);if(it&&it.mask)return gainsClass(q,h,it.mask)?50:0;return DEF[o.c].req||0})}
+      case 'curse':return best(o=>o.s===q.i?-100:this.threat(e,e.P[o.s])+(DEF[o.c].req||0)*.2);
+      case 'wind':return best(o=>{const h=e.P[o.s].party.find(x=>x.id===o.c);if(!h||!h.item)return -9;const cur=DEF[h.item].cursed;return o.s===q.i?(cur?10:-10):(cur?-10:5+this.threat(e,e.P[o.s]))});
+      case 'chal':{const by=e.P[pr.ai.by],d=DEF[pr.ai.c];let w=d.type==='hero'?.3+d.req*.02:d.type==='magic'?.3:.22;if(d.type==='item'&&d.cursed)w=.1;
+        if(this.threat(e,by)>=8)w+=.2;if(by.slain.length>=2||clsSet(by).size>=5)w+=.3;if(d.type==='hero'&&!clsSet(by).has(d.cls)&&clsSet(by).size>=5)w=1;
+        w*=D==='easy'?.35:D==='normal'?.75:1;return Math.random()<w?1:0}
+      case 'mod':{if(D==='easy'&&Math.random()<.6)return 0;const R=e.roll;if(!R)return 0;const rolls=R.rolls;
+        const good=()=>{if(rolls.length===2){const w=tot(rolls[0])>=tot(rolls[1]);if(rolls[0].s===q.i)return w?1:-1;if(rolls[1].s===q.i)return w?-1:1;return 0}
+          const r=rolls[0],ok=tot(r)>=r.need,bad=r.fail!=null&&tot(r)<=r.fail;if(r.s===q.i)return ok?1:bad?-2:-1;if(D==='easy')return 0;return ok?-1:bad?1:0};
+        const base=good();let bi=0,bv=base;O.forEach((o,i)=>{if(!i)return;const r=rolls[o.ri];if(!r)return;r.mods.push({v:o.v});const g=good();r.mods.pop();if(g>bv+.01){bv=g;bi=i}});return bi}
+    }return pr.def||0}
+};
+
+/* ============== NETWORK (PeerJS WebRTC) ============== */
+const Net={role:null,peer:null,conns:{},conn:null,code:'',seats:[],name:'',online:false,
+  load(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>res();s.onerror=()=>rej(new Error('โหลดระบบออนไลน์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต'));document.head.appendChild(s)})},
+  cfg(){return{debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}}},
+  genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[rnd(A.length)];return s},
+  async host(name){try{await this.load()}catch(e){UI.toast(e.message,1);return}this.close();this.role='host';this.name=name;this.code=this.genCode();this.seats=[{name,kind:'local'}];
+    const p=this.peer=new Peer('hmpn-'+this.code,this.cfg());
+    p.on('open',()=>{UI.go('lobby')});
+    p.on('error',e=>{if(e.type==='unavailable-id'&&!G){this.host(name)}else UI.toast('เครือข่ายขัดข้อง: '+(e.type||e.message),1)});
+    p.on('connection',c=>{c.on('data',d=>this.hData(c,d));c.on('close',()=>this.hClose(c));c.on('error',()=>this.hClose(c))});
+    p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}})},
+  hData(c,d){if(!d||typeof d!=='object')return;
+    if(d.t==='hello'){const name=String(d.name||'').trim().slice(0,16)||'ผู้เล่น';
+      if(G){const q=G.P.find(q=>q.kind==='remote'&&q.name===name);if(!q){c.send({t:'err',m:'เกมเริ่มแล้ว และไม่พบที่นั่งของชื่อนี้'});return}
+        if(q.pid&&this.conns[q.pid]&&q.pid!==c.peer){try{this.conns[q.pid].close()}catch(e){}delete this.conns[q.pid]}
+        q.pid=c.peer;q.conn=true;this.conns[c.peer]=c;c.send({t:'joined',seat:q.i,code:this.code});G.L(`🔌 ${name} กลับเข้าสู่เกม`);G.resync(q.i);return}
+      if(name===this.seats[0].name){c.send({t:'err',m:'ชื่อนี้ถูกใช้แล้ว กรุณาเปลี่ยนชื่อ'});return}
+      let s=this.seats.find(s=>s.kind==='remote'&&s.name===name);
+      if(s){if(s.pid&&this.conns[s.pid]&&s.pid!==c.peer){try{this.conns[s.pid].close()}catch(e){}delete this.conns[s.pid]}}
+      else{if(this.seats.length>=6){c.send({t:'err',m:'ห้องเต็มแล้ว (สูงสุด 6 คน)'});return}s={name,kind:'remote'};this.seats.push(s)}
+      s.pid=c.peer;this.conns[c.peer]=c;c.send({t:'joined',seat:this.seats.indexOf(s),code:this.code});this.bLobby();if(UI.scr==='lobby')UI.render();return}
+    const q=G&&G.P.find(q=>q.kind==='remote'&&q.pid===c.peer);if(!q)return;
+    if(d.t==='act'){const err=G.submit(q.i,d.a,d.n);if(err)c.send({t:'err',m:err})}else if(d.t==='ans')G.answer(q.i,d.id,d.v)},
+  hClose(c){if(this.conns[c.peer]!==c)return;delete this.conns[c.peer];
+    if(G){const q=G.P.find(q=>q.pid===c.peer);if(q){q.conn=false;G.L(`⚠️ ${q.name} หลุดการเชื่อมต่อ — รอเชื่อมต่อใหม่ด้วยชื่อและรหัสห้องเดิม`)}}
+    else{const i=this.seats.findIndex(s=>s.pid===c.peer);if(i>0){this.seats.splice(i,1);this.bLobby();if(UI.scr==='lobby')UI.render()}}},
+  bLobby(){const L={t:'lobby',code:this.code,seats:this.seats.map(s=>({name:s.name,kind:s.kind,diff:s.diff}))};Object.values(this.conns).forEach(c=>{try{c.send(L)}catch(e){}})},
+  sendTo(q,m){const c=q.pid&&this.conns[q.pid];if(c&&c.open)try{c.send(m)}catch(e){}},
+  start(){if(this.seats.length<2){UI.toast('ต้องมีผู้เล่นอย่างน้อย 2 คน',1);return}UI.closeAll();UI.V=null;UI.seen=new Set();
+    G=new Engine(this.seats.map(s=>({name:s.name,kind:s.kind,diff:s.diff,pid:s.pid})),this.code);G.run()},
+  async join(code,name){try{await this.load()}catch(e){UI.toast(e.message,1);return}this.close();this.role='guest';this.code=code;this.name=name;LS.set('hm_room',code);LS.set('hm_name',name);
+    UI.lobbyView={code,seats:[]};UI.go('lobby');
+    this.peer=new Peer(this.cfg());this.peer.on('open',()=>this.gConnect());
+    this.peer.on('error',e=>{if(e.type==='peer-unavailable'){UI.toast(`ยังติดต่อห้อง ${code} ไม่ได้ — กำลังลองใหม่...`,1);this.online=false;this.retry()}else UI.toast('เครือข่ายขัดข้อง: '+(e.type||e.message),1)});
+    this.peer.on('disconnected',()=>{try{if(!this.peer.destroyed)this.peer.reconnect()}catch(e){}})},
+  gConnect(){if(!this.peer||this.peer.destroyed)return;const c=this.conn=this.peer.connect('hmpn-'+this.code,{reliable:true,serialization:'json'});
+    c.on('open',()=>{this.online=true;UI.recon(false);c.send({t:'hello',name:this.name})});c.on('data',d=>this.gData(d));
+    c.on('close',()=>{if(this.role!=='guest'||this.conn!==c)return;this.online=false;UI.recon(true);this.retry()})},
+  retry(){clearTimeout(this.rt);this.rt=setTimeout(()=>{if(this.role==='guest'&&!this.online)this.gConnect()},3000)},
+  gData(d){if(!d||typeof d!=='object')return;switch(d.t){
+    case 'joined':this.seat=d.seat;break;
+    case 'lobby':UI.lobbyView=d;if(UI.scr==='lobby')UI.render();break;
+    case 'state':UI.setView(d.v);break;
+    case 'prompt':UI.prompt(d.pr).then(v=>{if(this.conn&&this.conn.open)this.conn.send({t:'ans',id:d.pr.id,v})});break;
+    case 'err':UI.toast(d.m,1);break}},
+  close(){clearTimeout(this.rt);this.role=null;this.online=false;try{this.peer&&this.peer.destroy()}catch(e){}this.peer=null;this.conns={};this.conn=null;UI.recon(false)}
+};
+
+/* ============== AUDIO ============== */
+const AU={ctx:null,music:LS.get('hm_mus','1')!=='0',sfx:LS.get('hm_sfx','1')!=='0',timer:null,step:0,
+  init(){try{if(!this.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.ctx=new A();this.mg=this.ctx.createGain();this.mg.gain.value=.11;this.mg.connect(this.ctx.destination)}
+    if(this.ctx.state==='suspended')this.ctx.resume();if(this.music)this.startMusic()}catch(e){}},
+  tone(f,t,d,type='sine',v=.2,dest){const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest||c.destination);o.start(t);o.stop(t+d+.05)},
+  startMusic(){if(this.timer||!this.ctx)return;const S=[293.66,329.63,369.99,440,493.88,587.33,659.25,739.99,880];
+    const M=[0,2,4,5,4,2,3,4,5,7,6,5,4,2,1,0,2,4,7,8,7,5,4,5,3,2,1,2,0,1,2,4];
+    this.timer=setInterval(()=>{if(!this.music||!this.ctx||this.ctx.state!=='running')return;try{const t=this.ctx.currentTime+.05,i=this.step%M.length,n=S[M[i]];
+      if(i%2===0||Math.random()<.5)this.tone(n,t,.4,'triangle',.16,this.mg);
+      if(i%2===1)this.tone(n*2,t+.13,.18,'sine',.05,this.mg);
+      if(i%16===0){this.tone(73.42,t,3.6,'sine',.22,this.mg);this.tone(110,t,3.6,'sine',.1,this.mg)}
+      if(i%4===0)this.tone(98,t,.22,'sine',.22,this.mg);if(i%8===6)this.tone(1318,t,.6,'sine',.03,this.mg);this.step++}catch(e){}},270)},
+  stopMusic(){clearInterval(this.timer);this.timer=null},
+  toggleMusic(){this.music=!this.music;LS.set('hm_mus',this.music?'1':'0');if(this.music){this.init();this.startMusic()}else this.stopMusic()},
+  toggleSfx(){this.sfx=!this.sfx;LS.set('hm_sfx',this.sfx?'1':'0');if(this.sfx){this.init();this.play('click')}},
+  play(k){if(!this.sfx||!this.ctx)return;try{const t=this.ctx.currentTime,T=(...a)=>this.tone(...a);switch(k){
+    case 'click':T(660,t,.06,'triangle',.07);break;
+    case 'draw':T(520,t,.08,'triangle',.1);T(780,t+.05,.1,'triangle',.08);break;
+    case 'play':[523,659,784].forEach((f,i)=>T(f,t+i*.06,.25,'triangle',.1));break;
+    case 'magic':[880,1175,1568,2093].forEach((f,i)=>T(f,t+i*.05,.4,'sine',.06));break;
+    case 'dice':for(let i=0;i<6;i++)T(180+Math.random()*300,t+i*.07,.05,'square',.05);break;
+    case 'clash':T(110,t,.3,'sawtooth',.15);T(1400,t,.15,'square',.05);break;
+    case 'good':[659,880,1047].forEach((f,i)=>T(f,t+i*.08,.3,'triangle',.11));break;
+    case 'bad':[392,330,262].forEach((f,i)=>T(f,t+i*.1,.3,'sawtooth',.07));break;
+    case 'turn':T(1047,t,.8,'sine',.1);T(1568,t+.1,.8,'sine',.05);break;
+    case 'win':[523,659,784,1047,1319,1568].forEach((f,i)=>T(f,t+i*.12,.6,'triangle',.13));break;
+    case 'lose':[440,392,349,294].forEach((f,i)=>T(f,t+i*.2,.5,'sine',.12));break}}catch(e){}}
+};
+document.addEventListener('pointerdown',()=>AU.init(),{once:true});
+
+/* ============== ART (procedural SVG) ============== */
+const ACC={
+  axe:'M0 -14V14M0 -12c9-1 11 8 6 12c-1-4-3-5-6-5',
+  claw:'M-8 -6c4 6 4 12 0 16M0 -8c4 6 4 12 0 16M8 -6c4 6 4 12 0 16',
+  scroll:'M-10 -8h20v16h-20zM-6 -3h12M-6 2h8',
+  flame:'M0 -14c8 8 8 16 0 24c-8-8-8-16 0-24zM0 -2c3 3 3 7 0 10c-3-3-3-7 0-10',
+  club:'M-10 12L6 -4M4 -10a6 6 0 1 1 8 8',
+  twin:'M-10 -12L10 12M10 -12L-10 12',
+  chakra:'M0 -12a12 12 0 1 1 0 24a12 12 0 1 1 0-24M0 -5a5 5 0 1 1 0 10a5 5 0 1 1 0-10',
+  sword:'M0 -15V10M-6 6h12M0 10v5',
+  fan:'M-12 8A16 16 0 0 1 12 8L0 12zM0 12L-8 -4M0 12L0 -6M0 12L8 -4',
+  feather:'M0 -14c8 6 6 20 0 28c-6-8-8-22 0-28zM0 -10V14',
+  coins:'M-6 -4a6 3 0 1 0 12 0a6 3 0 1 0-12 0M-6 2a6 3 0 1 0 12 0M-6 8a6 3 0 1 0 12 0',
+  lotus:'M0 10c-10 0-12-8-12-8c6 0 10 4 12 8c2-4 6-8 12-8c0 0-2 8-12 8zM0 10c-4-6-4-14 0-20c4 6 4 14 0 20',
+  lute:'M0 -14V2M-6 2a6 8 0 1 0 12 0a6 8 0 1 0-12 0',
+  moon:'M4 -12a12 12 0 1 0 0 24a9 9 0 1 1 0-24',
+  cup:'M-8 -8h16l-3 12h-10zM0 4v8M-5 12h10',
+  bell:'M-8 6c0-10 2-16 8-16s8 6 8 16zM-10 6h20M0 6v4',
+  lamp:'M-10 4h20c0 5-4 8-10 8s-10-3-10-8zM0 4c-3-6 0-12 0-16c3 4 3 10 0 16',
+  talisman:'M-7 -12h14v24h-14zM-3 -6h6M-3 0h6M-3 6h6',
+  shield:'M0 -13l10 4v8c0 8-6 12-10 14c-4-2-10-6-10-14v-8z',
+  orb:'M0 -10a10 10 0 1 1 0 20a10 10 0 1 1 0-20M-4 -3a3 3 0 1 1 0 .1',
+  sun:'M0 -6a6 6 0 1 1 0 12a6 6 0 1 1 0-12M0 -14v4M0 10v4M-14 0h4M10 0h4M-10 -10l3 3M7 7l3 3M10 -10l-3 3M-7 7l-3 3',
+  bow:'M-6 -14c12 6 12 22 0 28M-6 -14V14M-6 0h18M8 -4l4 4-4 4',
+  hook:'M0 -14V4c0 6-8 8-10 2',
+  leaf:'M0 -14c10 8 10 20 0 28c-10-8-10-20 0-28zM0 -10V14',
+  spear:'M0 -16V16M-4 -10l4-6 4 6',
+  eye:'M-12 0c6-8 18-8 24 0c-6 8-18 8-24 0zM0 -4a4 4 0 1 1 0 8a4 4 0 1 1 0-8',
+  arrows:'M-12 12L10 -10M-6 12L14 -6M6 -12h6v6M10 -8h6v6',
+  sack:'M-6 -10h12l-2 4c8 4 8 18 0 18h-8c-8 0-8-14 0-18z',
+  dagger:'M-10 10L8 -8M4 -12l8 8M-12 12l2-2',
+  smoke:'M-10 6c-6-6 2-12 6-8c0-8 12-8 12 0c6-2 8 8 2 8z',
+  key:'M-10 0a5 5 0 1 1 0 .1M-5 0h16M6 0v5M10 0v4',
+  mask:'M-9 -2h18v8c0 8-5 12-9 12s-9-4-9-12zM-5 3h3M2 3h3M-3 11h6M-8 -2L0 -18 8 -2',
+  gem:'M0 -12l10 10-10 14-10-14z',
+  wave:'M-14 0c4-6 8 6 14 0s10 6 14 0M-14 7c4-6 8 6 14 0s10 6 14 0',
+  snow:'M0 -12V12M-10 -6L10 6M-10 6L10 -6',
+  wind:'M-14 -4h18c6 0 6-8 0-8M-14 4h22c6 0 6 8 0 8'
+};
+const OBJP={...ACC,
+  doll:'M0 -14a4 4 0 1 1 0 .1M0 -8V6M-8 -2h16M0 6l-6 8M0 6l6 8',
+  ring:'M0 -2a8 8 0 1 1 0 16a8 8 0 1 1 0-16M-4 -6l4-7 4 7z',
+  rusty:'M0 -10a10 10 0 1 1 0 20a10 10 0 1 1 0-20M-3 -3h6v6h-6z',
+  shiny:'M0 -8a8 8 0 1 1 0 16a8 8 0 1 1 0-16M0 -14v3M0 11v3M-14 0h3M11 0h3',
+  spirit:'M0 -12c8 0 10 10 6 16c-2 4-2 8 0 10c-6-2-12-8-12-16c0-6 2-10 6-10zM-3 -4h.1M3 -4h.1',
+  book:'M-12 -8c4-2 8-2 12 0c4-2 8-2 12 0v18c-4-2-8-2-12 0c-4-2-8-2-12 0zM0 -8v18',
+  bolt:'M4 -14L-6 2h6l-4 14 12-18h-6z',
+  bless:'M0 -6a6 6 0 1 1 0 12a6 6 0 1 1 0-12M0 -14v4M0 10v4M-14 0h4M10 0h4M-10 -10l3 3M7 7l3 3M10 -10l-3 3M-7 7l-3 3',
+  vine:'M-12 12C-12 0 0 4 0 -4S12 -8 12 -14M-6 6c-4-2-4-6 0-6M6 -6c4 0 4 4 0 6',
+  swirl:'M0 0a3 3 0 1 1 3 3a7 7 0 1 1-7-7a11 11 0 1 1 11 11',
+  storm:'M-10 -2c0-6 6-10 12-6c4-4 12 0 8 6zM-4 4l-3 8M2 4l-3 8M8 4l-3 8',
+  fang:'M-8 -10c2 10 4 18 8 22c4-4 6-12 8-22z',
+  scale:'M-10 -6c4-6 16-6 20 0c0 10-6 16-10 18c-4-2-10-8-10-18zM-6 -2c3-3 9-3 12 0',
+  swords:'M-10 -12L10 12M10 -12L-10 12M-12 4l6 6M12 4l-6 6'
+};
+const HUE={F:8,B:42,G:212,R:135,T:275,W:176,M:355,I:42,X:270,O:182,C:12};
+function petals(u,r,n,op){
+  let s='';
+  for(let i=0;i<n;i++)s+=`<ellipse cx="0" cy="${-r}" rx="2.6" ry="6.5" fill="url(#g${u})" opacity="${op}" transform="rotate(${(i*360/n).toFixed(1)})"/>`;
+  return s+`<circle r="${r-6}" fill="none" stroke="url(#g${u})" stroke-width="1"/>`;
+}
+function fig(k,r,u,c1,H){
+  const G=`url(#g${u})`;let s='';
+  const crown=(y,h)=>`<path d="M-6 ${y}L0 ${y-h}L6 ${y}Z" fill="${G}"/><path d="M-8 ${y}h16v3h-16z" fill="${G}"/><circle cx="0" cy="${y-h*.45}" r="1.3" fill="#fff"/>`;
+  const eyes=(y,dx,col)=>`<circle cx="${-dx}" cy="${y}" r="1.8" fill="${col||'#fff6c8'}"/><circle cx="${dx}" cy="${y}" r="1.8" fill="${col||'#fff6c8'}"/>`;
+  switch(k){
+    case 'F':{
+      let m='';for(let i=0;i<32;i++){const a=i/32*6.283,rr=i%2?17:25+r(-2,3);m+=(i?'L':'M')+(Math.cos(a)*rr).toFixed(1)+' '+(Math.sin(a)*rr-8).toFixed(1)}
+      s+=`<path d="M-24 40Q-22 14 0 12Q22 14 24 40Z" fill="${c1}"/><path d="M-16 40Q-14 20 0 18Q14 20 16 40M-20 30h40" fill="none" stroke="${G}" stroke-width="2"/><path d="${m}Z" fill="${G}"/><ellipse cx="0" cy="-6" rx="12" ry="13" fill="${c1}"/>`+eyes(-9,5)+`<path d="M-4 0Q0 5 4 0M0 -5v5M-3 4l1 4M3 4l-1 4" stroke="#2a1206" stroke-width="1.4" fill="none"/>`+crown(-30,15);
+      break;
+    }
+    case 'B':{
+      for(const sd of[-1,1])for(let i=0;i<6;i++){const a=(-80+i*22)*Math.PI/180,L=28+r(-3,5)-i*1.5;s+=`<path d="M${sd*4} -4Q${(sd*(Math.cos(a)*L*.6+8)).toFixed(1)} ${(Math.sin(a)*L*.6-6).toFixed(1)} ${(sd*(Math.cos(a)*L+4)).toFixed(1)} ${(Math.sin(a)*L-4).toFixed(1)}" stroke="${i%2?c1:G}" stroke-width="${(4-i*.3).toFixed(1)}" fill="none" stroke-linecap="round"/>`}
+      for(let i=0;i<5;i++){const a=(60+i*15)*Math.PI/180;s+=`<path d="M0 20L${(Math.cos(a)*22).toFixed(1)} ${(20+Math.sin(a)*20).toFixed(1)}" stroke="${i%2?G:c1}" stroke-width="3" stroke-linecap="round"/>`}
+      s+=`<path d="M-6 -12Q-9 4 -5 22H5Q9 4 6 -12Z" fill="${c1}"/><path d="M-6 -8Q0 -2 6 -8M-5 8h10" stroke="${G}" stroke-width="1.6" fill="none"/><circle cx="0" cy="-18" r="6" fill="#f0cfa0"/>`+eyes(-18.5,2.2,'#2a1206')+crown(-23,18);
+      break;
+    }
+    case 'G':
+      s+=`<path d="M-22 40Q-20 16 0 14Q20 16 22 40Z" fill="${c1}"/><path d="M-18 28h36" stroke="${G}" stroke-width="3" stroke-dasharray="3 2"/><ellipse cx="-16" cy="-6" rx="10" ry="13" fill="${c1}" stroke="${G}" stroke-width="1.5"/><ellipse cx="16" cy="-6" rx="10" ry="13" fill="${c1}" stroke="${G}" stroke-width="1.5"/><ellipse cx="0" cy="-8" rx="12" ry="13" fill="${c1}"/><path d="M0 0Q-3 14 4 22Q8 24 9 20" stroke="${c1}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-6 2Q-12 10 -8 16M6 2Q12 10 8 16" stroke="#fff8e0" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="0" cy="-15" r="2.5" fill="${G}"/>`+eyes(-9,6)+crown(-20,18);
+      break;
+    case 'R':
+      for(const sd of[-1,1]){s+=`<path d="M${sd*4} -6L${sd*42} -28L${sd*37} -16L${sd*44} -9L${sd*35} -1L${sd*39} 6L${sd*26} 8L${sd*6} 10Z" fill="${G}"/>`;for(let i=0;i<4;i++)s+=`<path d="M${sd*8} ${-2+i*3}L${sd*(30+i*2)} ${-18+i*7}" stroke="${c1}" stroke-width="1.2"/>`}
+      s+=`<path d="M-8 -6Q-10 16 -6 34H6Q10 16 8 -6Z" fill="${c1}"/><path d="M-6 34l-4 6M6 34l4 6" stroke="${G}" stroke-width="2"/><circle cx="0" cy="-14" r="7" fill="${c1}"/><path d="M-2 -12L1 -2L3 -12Z" fill="${G}"/>`+eyes(-16,3)+crown(-20,18);
+      break;
+    case 'T':
+      s+=`<path d="M10 30Q34 26 30 8Q28 -2 20 2" stroke="${c1}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-14 38Q-14 12 0 10Q14 12 14 38Z" fill="${c1}"/><path d="M-10 16L-20 6" stroke="${c1}" stroke-width="5" stroke-linecap="round"/><path d="M-20 36V-26M-26 -24q6 6 12 0M-20 -28v-8" stroke="${G}" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="-12" cy="-10" r="5" fill="${c1}"/><circle cx="12" cy="-10" r="5" fill="${c1}"/><circle cx="0" cy="-8" r="11" fill="${c1}"/><ellipse cx="0" cy="-4" rx="7" ry="6" fill="#f2d6a8"/>`+eyes(-7,3.5,'#c01818')+`<path d="M-3 -1Q0 2 3 -1" stroke="#2a1206" stroke-width="1.2" fill="none"/><path d="M-10 20h20" stroke="${G}" stroke-width="2"/>`+crown(-18,16);
+      break;
+    case 'W':{
+      const heads=Math.max(1,H||1);
+      s+=`<path d="M-${10+heads*3} -2Q0 -${34+heads} ${10+heads*3} -2Z" fill="${G}" opacity=".9"/>`;
+      s+=`<path d="M-20 38C-32 18 22 22 12 4C6 -8 -6 -4 -2 -12" stroke="${c1}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+      s+=`<path d="M-20 38C-32 18 22 22 12 4C6 -8 -6 -4 -2 -12" stroke="${G}" stroke-width="2" stroke-dasharray="2 4" fill="none"/>`;
+      for(let j=0;j<heads;j++){
+        const off=j-(heads-1)/2,x=off*(heads>3?5.5:8),y=-16-(heads>1?(1-Math.abs(off)/((heads-1)/2))*8:0);
+        s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${heads>3?3.8:5.2}" ry="${heads>3?5:6.5}" fill="${c1}" stroke="${G}" stroke-width="1"/>`;
+        s+=`<path d="M${(x-2).toFixed(1)} ${(y-5).toFixed(1)}L${x.toFixed(1)} ${(y-13).toFixed(1)}L${(x+2).toFixed(1)} ${(y-5).toFixed(1)}Z" fill="${G}"/>`;
+        s+=`<circle cx="${(x-1.3).toFixed(1)}" cy="${(y-1).toFixed(1)}" r="1" fill="#fff6c8"/><circle cx="${(x+1.3).toFixed(1)}" cy="${(y-1).toFixed(1)}" r="1" fill="#fff6c8"/>`;
+      }
+      break;
+    }
+  }
+  return s;
+}
+function monFig(sh,u,c1){
+  const G=`url(#g${u})`,E='#ffdf70';
+  switch(sh){
+    case 'queen':return `<path d="M-26 38C-30 10 30 10 26 38Z" fill="${c1}"/><path d="M-20 12Q0 2 20 12M-14 24Q0 14 14 24" stroke="${G}" stroke-width="2" fill="none"/><circle cx="0" cy="-12" r="10" fill="${c1}"/><path d="M-14 -16L-8 -32L0 -22L8 -32L14 -16Z" fill="${G}"/><circle cx="-4" cy="-13" r="2" fill="${E}"/><circle cx="4" cy="-13" r="2" fill="${E}"/>`;
+    case 'frog':return `<ellipse cx="0" cy="14" rx="26" ry="18" fill="${c1}"/><circle cx="-13" cy="-4" r="8" fill="${c1}" stroke="${G}" stroke-width="1.5"/><circle cx="13" cy="-4" r="8" fill="${c1}" stroke="${G}" stroke-width="1.5"/><circle cx="-13" cy="-4" r="3" fill="${E}"/><circle cx="13" cy="-4" r="3" fill="${E}"/><path d="M-14 16Q0 24 14 16" stroke="#220a08" stroke-width="2.5" fill="none"/><ellipse cx="0" cy="-16" rx="14" ry="6" fill="#2a143a" stroke="${G}" stroke-width="1.5"/><circle cx="-5" cy="-22" r="3" fill="#8ff5dc" opacity=".8"/><circle cx="4" cy="-25" r="4" fill="#8ff5dc" opacity=".6"/>`;
+    case 'ram':return `<path d="M-20 38Q-18 12 0 10Q18 12 20 38Z" fill="${c1}"/><ellipse cx="0" cy="-6" rx="12" ry="14" fill="${c1}"/><path d="M-10 -12C-28 -28 -36 2 -20 6M10 -12C28 -28 36 2 20 6" stroke="#c8f6ff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-5" cy="-8" r="2.2" fill="${E}"/><circle cx="5" cy="-8" r="2.2" fill="${E}"/>`;
+    case 'bat':return `<path d="M0 -8L-40 -22L-32 4L-20 -4L-14 16L0 6L14 16L20 -4L32 4L40 -22Z" fill="${c1}" stroke="${G}" stroke-width="1.2"/><circle cx="0" cy="-6" r="10" fill="#2a0a10"/><path d="M-8 -14L-12 -28L-2 -16M8 -14L12 -28L2 -16" fill="${c1}"/><circle cx="-4" cy="-7" r="2.2" fill="#ff5a5a"/><circle cx="4" cy="-7" r="2.2" fill="#ff5a5a"/><path d="M-4 0l2 5 2-5 2 5 2-5" fill="#fff"/>`;
+    case 'tiger':return `<path d="M-22 38Q-20 12 0 10Q20 12 22 38Z" fill="${c1}"/><circle cx="0" cy="-6" r="15" fill="${c1}" stroke="${G}" stroke-width="1.5"/><path d="M-12 -18L-16 -28L-4 -20M12 -18L16 -28L4 -20" fill="${c1}"/><path d="M-8 4L-6 20L-2 4M8 4L6 20L2 4" fill="#fff6df"/><circle cx="-6" cy="-8" r="2.5" fill="${E}"/><circle cx="6" cy="-8" r="2.5" fill="${E}"/><path d="M-14 -10h5M9 -10h5M-12 -3h4M8 -3h4" stroke="#1a0808" stroke-width="2"/>`;
+    case 'serpent':return `<path d="M-24 38C-34 14 28 20 16 -2C8 -14 -8 -8 -2 -18" stroke="${c1}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M-24 38C-34 14 28 20 16 -2C8 -14 -8 -8 -2 -18" stroke="${G}" stroke-width="2" stroke-dasharray="3 4" fill="none"/><ellipse cx="-2" cy="-18" rx="9" ry="7" fill="${c1}"/><path d="M-10 -24L-6 -36L0 -28L6 -36L10 -24Z" fill="${G}"/><circle cx="-5" cy="-19" r="2" fill="${E}"/><circle cx="2" cy="-19" r="2" fill="${E}"/>`;
+    case 'dragon':return `<path d="M-6 0L-40 -26L-32 8L-10 12Z M6 0L40 -26L32 8L10 12Z" fill="${G}" opacity=".85"/><path d="M-16 38Q-16 10 0 6Q16 10 16 38Z" fill="${c1}"/><path d="M-10 -12L-18 -30L-4 -18M10 -12L18 -30L4 -18" stroke="${G}" stroke-width="3" fill="none"/><ellipse cx="0" cy="-10" rx="11" ry="13" fill="${c1}"/><circle cx="-4" cy="-12" r="2.2" fill="${E}"/><circle cx="4" cy="-12" r="2.2" fill="${E}"/>`;
+    case 'rock':return `<polygon points="-28,38 -32,6 -16,-24 0,-32 18,-22 32,8 26,38" fill="${c1}" stroke="${G}" stroke-width="1.5"/><path d="M-20 4L-6 -10L10 8L24 -4M-10 22L8 18" stroke="#120c0c" stroke-width="2" fill="none"/><circle cx="-8" cy="-8" r="3" fill="${E}"/><circle cx="8" cy="-8" r="3" fill="${E}"/>`;
+    case 'mammoth':return `<ellipse cx="0" cy="14" rx="26" ry="20" fill="${c1}"/><circle cx="0" cy="-8" r="14" fill="${c1}" stroke="${G}" stroke-width="1.5"/><path d="M0 0Q-4 14 4 24" stroke="${c1}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-8 0C-26 6 -28 24 -12 26M8 0C26 6 28 24 12 26" stroke="#fff2cf" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-6" cy="-10" r="2.2" fill="${E}"/><circle cx="6" cy="-10" r="2.2" fill="${E}"/>`;
+    case 'slime':return `<path d="M-30 34C-34 8 -22 -18 0 -20C22 -18 34 8 30 34C20 40 -20 40 -30 34Z" fill="${c1}" opacity=".9" stroke="${G}" stroke-width="1.5"/><circle cx="-10" cy="4" r="4" fill="${E}"/><circle cx="10" cy="4" r="4" fill="${E}"/><circle cx="0" cy="-8" r="3" fill="${E}"/><circle cx="-16" cy="20" r="3" fill="#fff" opacity=".3"/><circle cx="14" cy="16" r="5" fill="#fff" opacity=".25"/>`;
+    case 'dog':return `<path d="M-20 38Q-18 14 0 12Q18 14 20 38Z" fill="${c1}"/><circle cx="-13" cy="-8" r="11" fill="${c1}" stroke="${G}" stroke-width="1.2"/><circle cx="13" cy="-8" r="11" fill="${c1}" stroke="${G}" stroke-width="1.2"/><path d="M-20 -16L-22 -28L-12 -18M20 -16L22 -28L12 -18" fill="${c1}"/><circle cx="-16" cy="-9" r="2" fill="#ff5a5a"/><circle cx="-10" cy="-9" r="2" fill="#ff5a5a"/><circle cx="10" cy="-9" r="2" fill="#ff5a5a"/><circle cx="16" cy="-9" r="2" fill="#ff5a5a"/>`;
+    case 'croc':return `<path d="M-28 26Q0 8 28 26L20 38H-20Z" fill="${c1}"/><path d="M-24 6L0 -18L24 6L16 14H-16Z" fill="${c1}" stroke="${G}" stroke-width="1.5"/><path d="M-12 14l4-5 4 5 4-5 4 5" fill="#fff"/><circle cx="-8" cy="-4" r="2.5" fill="${E}"/><circle cx="8" cy="-4" r="2.5" fill="${E}"/><path d="M-6 -18L0 -30L6 -18Z" fill="${G}"/>`;
+    case 'turtle':return `<path d="M-30 22C-30 -16 30 -16 30 22Z" fill="${c1}" stroke="${G}" stroke-width="2"/><path d="M-18 18L0 -8L18 18M-24 6H24" stroke="${G}" stroke-width="1.5" fill="none"/><circle cx="0" cy="24" r="9" fill="#3a6b52"/><circle cx="-3" cy="23" r="1.8" fill="${E}"/><circle cx="3" cy="23" r="1.8" fill="${E}"/><path d="M-6 -8L0 -24L6 -8Z" fill="#5fcd72" opacity=".85"/>`;
+    case 'bird':return `<path d="M0 -8L-42 -26L-32 -6L-40 4L-12 8Z M0 -8L42 -26L32 -6L40 4L12 8Z" fill="${G}"/><path d="M-10 -6Q0 28 10 -6Z" fill="${c1}"/><circle cx="0" cy="-14" r="8" fill="${c1}"/><path d="M-3 -12L0 -2L3 -12Z" fill="${E}"/><circle cx="-3" cy="-16" r="1.8" fill="#fff"/><circle cx="3" cy="-16" r="1.8" fill="#fff"/>`;
+    case 'owl':return `<ellipse cx="0" cy="14" rx="22" ry="22" fill="${c1}" stroke="${G}" stroke-width="1.5"/><circle cx="0" cy="-10" r="13" fill="${c1}"/><path d="M-12 -18L-18 -30L-4 -22M12 -18L18 -30L4 -22" fill="${G}"/><circle cx="-5" cy="-11" r="4" fill="#1a0a14"/><circle cx="5" cy="-11" r="4" fill="#1a0a14"/><circle cx="-5" cy="-11" r="2" fill="${E}"/><circle cx="5" cy="-11" r="2" fill="${E}"/><path d="M-3 -7L0 -1L3 -7Z" fill="${G}"/>`;
+    default:return `<circle cx="0" cy="0" r="20" fill="${c1}"/>`;
+  }
+}
+const ART_CACHE={};
+function cardArt(id){
+  if(ART_CACHE[id])return ART_CACHE[id];
+  const d=DEF[id];if(!d)return '';
+  const h=hashStr(id),rn=srand(h),r=(a,b)=>a+rn()*(b-a);
+  const u=id.replace(/[^a-z0-9]/gi,'');
+  const baseH=d.cls?HUE[d.cls]:(d.type==='monster'?352:d.type==='magic'?272:d.type==='mod'?182:d.type==='chal'?12:d.cursed?348:42);
+  const hue=(baseH+Math.round(r(-14,14))+360)%360;
+  const bg1=`hsl(${hue},46%,13%)`,bg2=`hsl(${(hue+34)%360},55%,24%)`,c1=`hsl(${hue},68%,46%)`;
+  const temple=`<path d="M-50 42L-42 18L-34 42M-14 42L0 4L14 42M34 42L42 20L50 42" fill="#000" opacity=".28"/>`;
+  let stars='';
+  for(let i=0;i<7;i++){
+    const sx=r(-44,44).toFixed(1),sy=r(-38,20).toFixed(1),sr=r(.8,2).toFixed(1);
+    stars+=`<circle cx="${sx}" cy="${sy}" r="${sr}" fill="#fff3c4" class="tw" style="animation-delay:${r(0,2.4).toFixed(2)}s"/>`;
+  }
+  let body='';
+  if(d.type==='hero'||d.type==='leader'){
+    const flip=rn()>.5?-1:1;
+    const acc=d.acc&&ACC[d.acc]?`<g transform="translate(${flip*28},14) scale(.95)" stroke="url(#g${u})" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${ACC[d.acc]}"/></g>`:'';
+    body=`<g transform="translate(0,4) scale(${d.type==='leader'?1.06:.95})">${fig(d.cls,r,u,c1,d.x||1)}</g>${acc}`;
+  }else if(d.type==='monster'){
+    body=`<g transform="translate(0,4)">${monFig(d.shape,u,c1)}</g>`;
+  }else{
+    const p=OBJP[d.obj||'orb']||OBJP.orb;
+    body=`<g transform="scale(1.65)" stroke="url(#g${u})" stroke-width="2" fill="${c1}" fill-opacity=".35" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></g>`;
+  }
+  const svg=`<svg viewBox="-50 -45 100 90" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="b${u}" cx="50%" cy="35%" r="75%"><stop offset="0%" stop-color="${bg2}"/><stop offset="100%" stop-color="${bg1}"/></radialGradient><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff4c4"/><stop offset="50%" stop-color="#e5b84b"/><stop offset="100%" stop-color="#9e6d1c"/></linearGradient></defs><rect x="-50" y="-45" width="100" height="90" fill="url(#b${u})"/>${temple}<g opacity=".45">${petals(u,32,d.type==='leader'?16:12,.55)}</g>${stars}${body}</svg>`;
+  ART_CACHE[id]=svg;
+  return svg;
+}
+function cardHTML(id,opt={}){
+  const d=DEF[id];if(!d)return '';
+  const cls=opt.cls||d.cls||d.mask||null;
+  const tClass='t-'+d.type+(d.cursed?' cursed':'')+(opt.mini?' mini':'');
+  const badge=cls?`<div class="cbadge" style="background:${CL[cls].c}" title="${esc(CL[cls].n)}">${clsIcon(cls)}</div>`:'';
+  let req='';
+  if(d.type==='hero')req=`<div class="req">${d.req}+</div>`;
+  else if(d.type==='monster')req=`<div class="req mon">${d.slay}+</div>`;
+  const it=opt.item?`<div class="citem${DEF[opt.item].cursed?' cur':''}" title="${esc(DEF[opt.item].name)}">${cardArt(opt.item)}</div>`:'';
+  const used=opt.used?`<div class="cused">ใช้แล้ว</div>`:'';
+  const body=opt.mini?'':`<div class="ctype">${esc(typeLabel(d))}</div><div class="ctext">${esc(d.text)}${d.type==='monster'?`<i>${esc(monReq(d))} · พ่าย ≤${d.fail}</i>`:''}</div>`;
+  return `<div class="card ${tClass}"${cls?` style="--cc:${CL[cls].c}88"`:''}><div class="cname">${esc(d.name)}</div><div class="cart">${cardArt(id)}</div>${badge}${req}${body}${it}${used}</div>`;
+}
+
+/* ============== ANIMATED HIMMAPAN FOREST BACKGROUND ============== */
+(function initBG(){
+  const cv=$('#bg');if(!cv)return;
+  const cx=cv.getContext('2d');if(!cx)return;
+  let W=0,H=0,pts=[];
+  function resize(){
+    W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;
+    pts=Array.from({length:Math.min(48,Math.max(20,Math.floor(W*H/28000)))},()=>({
+      x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,
+      vx:(Math.random()-.5)*.28,vy:-.12-Math.random()*.32,
+      ph:Math.random()*6.28,gold:Math.random()<.55
+    }));
+  }
+  resize();window.addEventListener('resize',resize);
+  function draw(t){
+    const g=cx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#061a15');g.addColorStop(.52,'#0c332b');g.addColorStop(1,'#180d29');
+    cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    // Distant sacred mountains & Thai spire silhouette
+    cx.fillStyle='rgba(8,22,22,0.55)';
+    cx.beginPath();cx.moveTo(0,H);
+    cx.lineTo(0,H*.78);cx.lineTo(W*.18,H*.64);cx.lineTo(W*.34,H*.76);
+    cx.lineTo(W*.5,H*.56);cx.lineTo(W*.53,H*.48);cx.lineTo(W*.56,H*.56);
+    cx.lineTo(W*.72,H*.74);cx.lineTo(W*.88,H*.62);cx.lineTo(W,H*.76);cx.lineTo(W,H);
+    cx.closePath();cx.fill();
+    // Luminous mist
+    const m=cx.createRadialGradient(W*.5,H*.52,10,W*.5,H*.52,Math.max(W,H)*.55);
+    m.addColorStop(0,'rgba(143,245,220,0.08)');m.addColorStop(1,'rgba(0,0,0,0)');
+    cx.fillStyle=m;cx.fillRect(0,0,W,H);
+    // Fireflies
+    for(const p of pts){
+      p.x+=p.vx+Math.sin(t*.0008+p.ph)*.18;p.y+=p.vy;
+      if(p.y<-10){p.y=H+10;p.x=Math.random()*W}
+      if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+      const a=.25+.65*(.5+.5*Math.sin(t*.0022+p.ph));
+      cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);
+      cx.fillStyle=p.gold?`rgba(246,210,122,${a.toFixed(2)})`:`rgba(143,245,220,${a.toFixed(2)})`;
+      cx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ============== UI ============== */
+const PIPS=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const BOT_NAMES=['ขุนไกร','แม่พลอย','นาคิน','สุบรรณ','วานริน','อัปสรา'];
+const UI={
+  scr:'menu',
+  V:null,
+  seen:new Set(),
+  lastTurn:-1,
+  lastRollK:0,
+  lastWin:null,
+  solo:{name:LS.get('hm_name','แม่ทัพหิมพานต์'),bots:3,diff:'normal'},
+  onlineName:LS.get('hm_name','แม่ทัพหิมพานต์'),
+  joinCode:LS.get('hm_room',''),
+  lobbyView:null,
+  colTab:'all',
+  prRes:null,
+  prTimer:null,
+
+  go(s){AU.play('click');this.scr=s;if(s!=='game'){this.closeAll();$('#dice').innerHTML=''}this.render()},
+  closeAll(){$('#ov').innerHTML='';this.clearPrompt()},
+  clearPrompt(){clearTimeout(this.prTimer);this.prTimer=null;if(this.prRes){const f=this.prRes;this.prRes=null;f(0)}$('#pr').innerHTML=''},
+  toast(m,err){
+    const d=document.createElement('div');d.className='toast'+(err?' err':'');d.textContent=m;
+    $('#toasts').appendChild(d);setTimeout(()=>d.remove(),3800);
+  },
+  banner(t,sub){
+    const d=document.createElement('div');d.className='banner';
+    d.innerHTML=`${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}`;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),2300);
+  },
+  burst(col){
+    const d=document.createElement('div');d.className='burst';
+    d.style.background=`radial-gradient(circle,${col||'#f6d27a88'},transparent 70%)`;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),950);
+  },
+  recon(show){
+    let el=$('.recon');
+    if(show&&!el){el=document.createElement('div');el.className='recon';el.textContent='⚠️ กำลังเชื่อมต่อห้องใหม่อัตโนมัติ...';document.body.appendChild(el)}
+    else if(!show&&el)el.remove();
+  },
+  fatal(m){
+    const d=document.createElement('div');d.className='fatal';
+    d.innerHTML=`<h2>⚠️ เกิดข้อผิดพลาด</h2><p>${esc(m)}</p><button class="btn" onclick="location.reload()">โหลดหน้าใหม่</button>`;
+    document.body.appendChild(d);
+  },
+
+  sendAct(a){
+    if(!this.V||!this.V.act)return;
+    AU.play(a.a==='draw'||a.a==='redraw'?'draw':a.a==='atk'?'clash':a.a==='play'?'play':'click');
+    $('#ov').innerHTML='';
+    if(Net.role==='guest'){
+      if(Net.conn&&Net.conn.open)Net.conn.send({t:'act',a,n:this.V.act});
+      else this.toast('ยังไม่ได้เชื่อมต่อกับโฮสต์',1);
+    }else if(G){
+      const err=G.submit(this.V.seat,a,this.V.act);
+      if(err)this.toast(err,1);
+    }
+  },
+
+  setView(v){
+    const prev=this.V;
+    this.V=v;
+    if(this.scr!=='game'){this.scr='game';this.lastTurn=-1;this.lastRollK=0;this.lastWin=null}
+    if(v.turn!==this.lastTurn&&v.winner==null){
+      this.lastTurn=v.turn;
+      if(v.turn===v.seat){AU.play('turn');this.banner('ตาของคุณ!',`แต้มบารมี ${v.ap} แต้ม`)}
+    }
+    if(v.roll&&v.roll.k!==this.lastRollK){this.lastRollK=v.roll.k;AU.play('dice')}
+    if(v.roll&&prev&&prev.roll&&prev.roll.res==null&&v.roll.res!=null){
+      if(v.roll.ok===true){AU.play('good');this.burst('#8ff5dc66')}
+      else if(v.roll.ok===false)AU.play('bad');
+    }
+    if(v.winner!=null&&this.lastWin==null){
+      this.lastWin=v.winner;
+      AU.play(v.winner===v.seat?'win':'lose');
+      this.burst('#f6d27a88');
+      this.clearPrompt();
+    }
+    this.renderGame();
+    this.renderDice(v.roll);
+  },
+
+  renderDice(roll){
+    const el=$('#dice');
+    if(!roll){el.innerHTML='';return}
+    const isNew=el.dataset.k!==String(roll.k);
+    el.dataset.k=String(roll.k);
+    const dieHTML=val=>{
+      const on=new Set(PIPS[val]||[]);
+      let s=`<div class="die${isNew?' rolling':''}">`;
+      for(let i=0;i<9;i++)s+=`<i class="${on.has(i)?'v':''}"></i>`;
+      return s+'</div>';
+    };
+    const rows=roll.rolls.map(r=>{
+      const chips=[...r.bon,...r.mods].map(b=>`<span class="${b.v>=0?'p':'n'}">${esc(b.l)} ${sg(b.v)}</span>`).join('');
+      return `<div class="droll"><div class="who">${esc(r.who)}</div>${dieHTML(r.dice[0])}${dieHTML(r.dice[1])}<div class="chips">${chips}</div><div class="tot">${tot(r)}</div></div>`;
+    }).join('');
+    const res=roll.res?`<div class="res ${roll.ok===true?'ok':roll.ok===false?'bad':''}">${esc(roll.res)}</div>`:'';
+    el.innerHTML=`<div class="dice"><h3>🎲 ${esc(roll.title)}</h3>${rows}${res}</div>`;
+  },
+
+  prompt(pr){
+    this.clearPrompt();
+    return new Promise(res=>{
+      const pick=i=>{
+        clearTimeout(this.prTimer);this.prTimer=null;this.prRes=null;$('#pr').innerHTML='';
+        AU.play('click');res(i);
+      };
+      this.prRes=res;
+      const isReact=pr.kind==='react';
+      const showHTML=pr.show&&pr.show.length?`<div class="picks">${pr.show.map(c=>`<div class="pk" style="pointer-events:none">${cardHTML(c)}</div>`).join('')}</div>`:'';
+      const optsHTML=pr.opts.map((o,i)=>{
+        if(o.c)return `<div class="pk" data-pi="${i}">${cardHTML(o.c,{mini:isReact,item:o.it})}<span>${esc(o.l||DEF[o.c].name)}</span></div>`;
+        return `<button class="btn${i===0&&pr.opts.length>1?' alt':''}" data-pi="${i}">${esc(o.l)}</button>`;
+      }).join('');
+      const hasCards=pr.opts.some(o=>o.c);
+      const timerHTML=pr.timeout?`<div class="timer"><i style="animation-duration:${pr.timeout}ms"></i></div>`:'';
+      const box=`<h3>${esc(pr.title)}</h3>${pr.sub?`<div class="sub">${esc(pr.sub)}</div>`:''}${showHTML}<div class="${hasCards?'picks':'mact'}">${optsHTML}</div>${timerHTML}`;
+      $('#pr').innerHTML=isReact?`<div class="react">${box}</div>`:`<div class="modal"><div class="mbox">${box}</div></div>`;
+      $('#pr').querySelectorAll('[data-pi]').forEach(el=>el.addEventListener('click',()=>pick(Number(el.dataset.pi))));
+      if(pr.timeout)this.prTimer=setTimeout(()=>pick(pr.def||0),pr.timeout);
+    });
+  },
+
+  render(){
+    const app=$('#app');
+    if(this.scr==='menu')this.renderMenu(app);
+    else if(this.scr==='mode')this.renderMode(app);
+    else if(this.scr==='solo')this.renderSolo(app);
+    else if(this.scr==='online')this.renderOnline(app);
+    else if(this.scr==='lobby')this.renderLobby(app);
+    else if(this.scr==='col')this.renderCol(app);
+    else if(this.scr==='rules')this.renderRules(app);
+    else if(this.scr==='game')this.renderGame();
+  },
+
+  renderMenu(app){
+    app.innerHTML=`<div class="scr">
+      <div class="logo">
+        <div class="th">ตำนานทัพหิมพานต์</div>
+        <div class="en">HIMMAPAN : LEGION OF LEGENDS</div>
+        <div class="tag">รวบรวมทัพสัตว์ในตำนาน ปราบอสูรร้าย และช่วงชิงความเป็นหนึ่ง</div>
+      </div>
+      <div class="fan">
+        <div onclick="UI.showCard('L4')">${cardHTML('L4')}</div>
+        <div onclick="UI.showCard('h47')">${cardHTML('h47')}</div>
+        <div onclick="UI.showCard('m07')">${cardHTML('m07')}</div>
+      </div>
+      <div class="mbtns">
+        <button class="btn" onclick="UI.go('mode')">⚔️ เริ่มศึกหิมพานต์</button>
+        <button class="btn alt" onclick="UI.go('col')">📜 คลังการ์ดทั้งหมด (${Object.keys(DEF).length} แบบ)</button>
+        <button class="btn pur" onclick="UI.go('rules')">📖 กติกาการเล่น</button>
+      </div>
+      <div class="row">
+        <button class="btn sm alt" onclick="AU.toggleMusic();UI.render()">${AU.music?'🎵 เพลง: เปิด':'🔇 เพลง: ปิด'}</button>
+        <button class="btn sm alt" onclick="AU.toggleSfx();UI.render()">${AU.sfx?'🔊 เสียงประกอบ: เปิด':'🔇 เสียงประกอบ: ปิด'}</button>
+      </div>
+    </div>`;
+  },
+
+  renderMode(app){
+    app.innerHTML=`<button class="btn sm alt back" onclick="UI.go('menu')">← กลับ</button>
+    <div class="scr" style="justify-content:center">
+      <div class="logo"><div class="th" style="font-size:clamp(24px,6vw,40px)">เลือกโหมดการเล่น</div></div>
+      <div class="modes">
+        <div class="mode" onclick="UI.go('solo')">
+          <div class="ic">🤖</div>
+          <h3>เล่นคนเดียว (Solo / Bot)</h3>
+          <p>ท้าทายบอท 1–5 ตัว เลือกระดับความยาก ง่าย / ปกติ / ยาก บอทเห็นเฉพาะข้อมูลสาธารณะ</p>
+        </div>
+        <div class="mode" onclick="UI.go('online')">
+          <div class="ic">🌐</div>
+          <h3>ออนไลน์ P2P</h3>
+          <p>สร้างห้องรับรหัส 5 ตัวอักษร หรือเข้าร่วมห้องของเพื่อน (2–6 คน) โฮสต์คุมกติกาและซ่อนมือทุกคน</p>
+        </div>
+      </div>
+    </div>`;
+  },
+
+  renderSolo(app){
+    const S=this.solo;
+    app.innerHTML=`<button class="btn sm alt back" onclick="UI.go('mode')">← กลับ</button>
+    <div class="scr" style="justify-content:center">
+      <div class="panel">
+        <h2>🤖 ตั้งค่าศึก Solo</h2>
+        <div class="field">
+          <label>ชื่อแม่ทัพของคุณ</label>
+          <input id="sname" maxlength="16" value="${esc(S.name)}" placeholder="ระบุชื่อของคุณ">
+        </div>
+        <div class="field">
+          <label>จำนวนบอท (${S.bots} ตัว · รวม ${S.bots+1} ผู้เล่น)</label>
+          <div class="seg">${[1,2,3,4,5].map(n=>`<button class="${S.bots===n?'on':''}" onclick="UI.solo.bots=${n};UI.render()">${n} บอท</button>`).join('')}</div>
+        </div>
+        <div class="field">
+          <label>ระดับความยากของบอท</label>
+          <div class="seg">${['easy','normal','hard'].map(d=>`<button class="${S.diff===d?'on':''}" onclick="UI.solo.diff='${d}';UI.render()">${DIFF[d]}</button>`).join('')}</div>
+        </div>
+        <div class="mact" style="margin-top:16px">
+          <button class="btn" onclick="UI.startSolo()">⚔️ เริ่มการชิงชัย!</button>
+        </div>
+      </div>
+    </div>`;
+    $('#sname').addEventListener('input',e=>{S.name=e.target.value;LS.set('hm_name',S.name)});
+  },
+
+  startSolo(){
+    const name=(this.solo.name||'').trim().slice(0,16)||'แม่ทัพหิมพานต์';
+    LS.set('hm_name',name);
+    if(G)G.dead=true;
+    Net.close();
+    const seats=[{name,kind:'local'}];
+    const bnames=shuffle(BOT_NAMES.slice());
+    for(let i=0;i<this.solo.bots;i++)seats.push({name:bnames[i]||('บอท '+(i+1)),kind:'ai',diff:this.solo.diff});
+    this.closeAll();this.V=null;this.seen=new Set();
+    G=new Engine(seats,'');
+    G.run();
+  },
+
+  renderOnline(app){
+    app.innerHTML=`<button class="btn sm alt back" onclick="UI.go('mode')">← กลับ</button>
+    <div class="scr" style="justify-content:center">
+      <div class="panel">
+        <h2>🌐 เล่นออนไลน์ P2P</h2>
+        <div class="field">
+          <label>ชื่อผู้เล่น (ใช้ชื่อเดิมเพื่อกลับเข้าห้องได้หากหลุด)</label>
+          <input id="oname" maxlength="16" value="${esc(this.onlineName)}" placeholder="ระบุชื่อของคุณ">
+        </div>
+        <div class="mact" style="margin:14px 0">
+          <button class="btn" onclick="UI.hostRoom()">🏰 สร้างห้องใหม่</button>
+        </div>
+        <hr style="border:0;border-top:1px solid #d8ab4544;margin:14px 0">
+        <div class="field">
+          <label>เข้าร่วมห้องด้วยรหัส 5 ตัวอักษร</label>
+          <input id="jcode" maxlength="5" value="${esc(this.joinCode)}" placeholder="เช่น H7K9P" style="text-transform:uppercase;letter-spacing:.2em;text-align:center;font-weight:800">
+        </div>
+        <div class="mact">
+          <button class="btn alt" onclick="UI.joinRoom()">🚪 เข้าร่วมห้อง</button>
+        </div>
+        <p class="note" style="margin-top:12px">หมายเหตุ: ระบบออนไลน์ใช้ PeerJS (WebRTC) ผ่านเซิร์ฟเวอร์เชื่อมต่อสาธารณะและ STUN ของ Google/Twilio ต้องใช้อินเทอร์เน็ตและอาจถูกบล็อกในบางเครือข่ายหรือหน้าต่างพรีวิว — แนะนำให้เปิดผ่านเว็บจริง เช่น GitHub Pages หรือ Vercel</p>
+      </div>
+    </div>`;
+    $('#oname').addEventListener('input',e=>{this.onlineName=e.target.value;LS.set('hm_name',this.onlineName)});
+    $('#jcode').addEventListener('input',e=>{this.joinCode=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);e.target.value=this.joinCode});
+  },
+
+  hostRoom(){
+    const name=(this.onlineName||'').trim().slice(0,16)||'แม่ทัพ';
+    LS.set('hm_name',name);
+    if(G){G.dead=true;G=null}
+    Net.host(name);
+  },
+
+  joinRoom(){
+    const name=(this.onlineName||'').trim().slice(0,16)||'ผู้เล่น';
+    const code=(this.joinCode||'').trim().toUpperCase();
+    if(code.length!==5){this.toast('กรุณากรอกรหัสห้อง 5 ตัวอักษร',1);return}
+    if(G){G.dead=true;G=null}
+    Net.join(code,name);
+  },
+
+  renderLobby(app){
+    const isHost=Net.role==='host';
+    const code=isHost?Net.code:(this.lobbyView?this.lobbyView.code:Net.code);
+    const seats=isHost?Net.seats:(this.lobbyView?this.lobbyView.seats:[]);
+    const listHTML=seats.length?seats.map((s,i)=>`<div class="pi">
+      <span>${s.kind==='ai'?'🤖':i===0?'👑':'⚔️'}</span>
+      <b>${esc(s.name)}</b>
+      <span class="note">${s.kind==='ai'?`บอท (${DIFF[s.diff||'normal']})`:i===0?'โฮสต์':'ผู้เล่น'}</span>
+      ${isHost&&s.kind==='ai'?`<button class="btn sm red" onclick="UI.remBot(${i})">ลบ</button>`:''}
+    </div>`).join(''):`<div class="note" style="text-align:center">กำลังเชื่อมต่อกับห้อง ${esc(code)}...</div>`;
+    app.innerHTML=`<button class="btn sm alt back" onclick="Net.close();UI.go('online')">← ออกจากห้อง</button>
+    <div class="scr" style="justify-content:center">
+      <div class="panel">
+        <h2>🏰 ห้องรอชิงชัย</h2>
+        <div class="code">${esc(code)}</div>
+        <div class="mact" style="margin-bottom:10px">
+          <button class="btn sm alt" onclick="UI.copyInvite('${esc(code)}')">🔗 คัดลอกลิงก์เชิญ</button>
+        </div>
+        <div class="plist">${listHTML}</div>
+        ${isHost?`<div class="mact">
+          ${seats.length<6?`<button class="btn sm pur" onclick="UI.addBot('normal')">+ เพิ่มบอท (ปกติ)</button><button class="btn sm pur" onclick="UI.addBot('hard')">+ เพิ่มบอท (ยาก)</button>`:''}
+        </div>
+        <div class="mact" style="margin-top:12px">
+          <button class="btn" ${seats.length<2?'disabled':''} onclick="Net.start()">⚔️ เริ่มเกม (${seats.length}/6 คน)</button>
+        </div>
+        <p class="note" style="text-align:center;margin-top:8px">โฮสต์ห้ามรีเฟรชหน้าจอระหว่างเล่น มิฉะนั้นห้องจะจบลง</p>`
+        :`<p class="note" style="text-align:center">รอโฮสต์เริ่มการแข่งขัน...</p>`}
+      </div>
+    </div>`;
+  },
+
+  addBot(diff){
+    if(Net.role!=='host'||Net.seats.length>=6)return;
+    const used=new Set(Net.seats.map(s=>s.name));
+    const nm=BOT_NAMES.find(n=>!used.has(n))||('บอท '+Net.seats.length);
+    Net.seats.push({name:nm,kind:'ai',diff});
+    Net.bLobby();this.render();
+  },
+  remBot(i){
+    if(Net.role!=='host'||!Net.seats[i]||Net.seats[i].kind!=='ai')return;
+    Net.seats.splice(i,1);Net.bLobby();this.render();
+  },
+  copyInvite(code){
+    try{
+      const url=location.origin+location.pathname+'?room='+encodeURIComponent(code);
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(()=>this.toast('คัดลอกลิงก์เชิญแล้ว: '+code)).catch(()=>this.toast('รหัสห้อง: '+code));
+      }else this.toast('รหัสห้อง: '+code);
+    }catch(e){this.toast('รหัสห้อง: '+code)}
+  },
+
+  renderCol(app){
+    const tabs=[['all','ทั้งหมด'],['leader','แม่ทัพ'],['hero','ขุนพล'],['monster','อสูร'],['item','เครื่องราง'],['magic','เวทมนตร์'],['mod','พลังเสริม'],['chal','ประลอง']];
+    const items=Object.values(DEF).filter(d=>this.colTab==='all'||d.type===this.colTab);
+    app.innerHTML=`<button class="btn sm alt back" onclick="UI.go('menu')">← กลับ</button>
+    <div class="scr">
+      <div class="logo" style="margin-top:0"><div class="th" style="font-size:clamp(22px,5vw,34px)">คลังการ์ดหิมพานต์</div></div>
+      <div class="tabs">${tabs.map(([k,l])=>`<button class="${this.colTab===k?'on':''}" onclick="UI.colTab='${k}';UI.render()">${l}</button>`).join('')}</div>
+      <div class="grid">${items.map(d=>`<div class="gi" onclick="UI.showCard('${d.id}')">${cardHTML(d.id)}</div>`).join('')}</div>
+    </div>`;
+  },
+
+  rulesHTML(){
+    return `<div class="rules">
+      <h4>🎯 เงื่อนไขชัยชนะ</h4>
+      <ul>
+        <li>ปราบอสูรร้ายให้ครบ <b>3 ตน</b> หรือ</li>
+        <li>รวบรวมทัพให้ครบทั้ง <b>6 สาย</b> (แม่ทัพของคุณนับเป็น 1 สาย และหัวโขนเปลี่ยนสายของขุนพลได้)</li>
+      </ul>
+      <h4>⏳ ลำดับตาและแต้มบารมี (3 แต้ม/ตา)</h4>
+      <ul>
+        <li><b>1 แต้ม</b>: จั่วการ์ด 1 ใบ / เล่นการ์ดจากมือ 1 ใบ (ขุนพล เครื่องราง หรือเวทมนตร์) / ทอยใช้พลังขุนพลในทัพ (ใบละ 1 ครั้งต่อตา) / ใช้พลังแม่ทัพจอมกล</li>
+        <li><b>2 แต้ม</b>: โจมตีอสูรบนสนาม (ต้องมีขุนพลครบตามเงื่อนไขของอสูร)</li>
+        <li><b>3 แต้ม</b>: ทิ้งการ์ดทั้งมือแล้วจั่วใหม่ 5 ใบ</li>
+        <li>เมื่อจบตา หากมีการ์ดในมือเกิน <b>7 ใบ</b> ต้องทิ้งให้เหลือ 7 ใบ</li>
+      </ul>
+      <h4>✨ กติกาการ์ดและการตอบโต้</h4>
+      <ul>
+        <li>เมื่อเล่นขุนพลสำเร็จ สามารถเลือก<b>ทอยใช้พลังทันทีได้ฟรี</b> 1 ครั้ง</li>
+        <li><b>คำท้าประลอง</b>: ผู้เล่นอื่นเล่นได้ทันทีเมื่อมีการเล่นขุนพล เครื่องราง หรือเวทมนตร์ ทั้งสองฝ่ายทอย 2 ลูกเต๋า ถ้าผู้ท้าได้เท่ากันหรือมากกว่า การ์ดนั้นถูกทิ้ง</li>
+        <li><b>การ์ดพลังเสริม</b>: หลังการทอยใด ๆ ทุกคนสามารถเล่นการ์ดพลังเสริมเพื่อบวกหรือลบผลทอยได้โดยไม่ใช้แต้มบารมี (หน้าต่างรอจะข้ามอัตโนมัติใน 12 วินาที)</li>
+        <li>ขุนพลแต่ละใบสวม<b>เครื่องราง</b>ได้ 1 ชิ้น (รวมถึงเครื่องรางต้องสาปที่ติดให้คู่แข่งได้)</li>
+      </ul>
+      <h4>📌 หมายเหตุการปรับแต่งกติกา</h4>
+      <p class="note">จำนวนการ์ดในสำรับ เงื่อนไขและแต้มทอยของอสูร รางวัลจากอสูร กติกาที่ผู้ท้าประลองชนะเมื่อแต้มเท่ากัน และพลัง +2 ของแม่ทัพสายขุนศึกที่นับทั้งตอนท้าและตอนป้องกัน เป็นค่าที่กำหนดขึ้นเองสำหรับเวอร์ชันนี้</p>
+    </div>`;
+  },
+
+  renderRules(app){
+    app.innerHTML=`<button class="btn sm alt back" onclick="UI.go('menu')">← กลับ</button>
+    <div class="scr"><div class="panel"><h2>📖 กติกาตำนานทัพหิมพานต์</h2>${this.rulesHTML()}</div></div>`;
+  },
+
+  renderGame(){
+    const v=this.V;if(!v)return;
+    const me=v.P[v.seat],isTurn=v.turn===v.seat&&v.winner==null&&v.act>0;
+    const ctx={isTurn,me,hand:v.hand,P:v.P,mons:v.mons,ap:v.ap,tb:v.tb,canDraw:v.deck+v.discN>0};
+    const pipsHTML=q=>{const cs=clsSet(q);return `<div class="pips">${CLS.map(c=>`<i class="${cs.has(c)?'on':''}" style="--c:${CL[c].c}" title="${CL[c].n}"></i>`).join('')}</div>`};
+
+    const oppsHTML=v.P.map((q,i)=>{
+      if(i===v.seat)return '';
+      return `<div class="opp${v.turn===i?' act':''}${!q.conn?' off':''}" onclick="UI.showOpp(${i})">
+        <div class="oh">${q.kind==='ai'?'🤖':'⚔️'}<span>${esc(q.name)}</span></div>
+        <div class="orow"><span>🂠${q.hand}</span><span>🛡️${q.party.length}</span><span>👹${q.slain.length}/3</span></div>
+        ${pipsHTML(q)}
+      </div>`;
+    }).join('');
+
+    const monsHTML=v.mons.map((m,mi)=>{
+      if(!m)return `<div class="mslot empty">ไร้เงาอสูร</div>`;
+      const M=DEF[m],canAtk=legalCore(ctx,{a:'atk',mi});
+      return `<div class="mslot${canAtk?' ok':''}" onclick="UI.showCard('${m}',{mi:${mi}})">${cardHTML(m,{mini:true})}<div class="mtag">${esc(monReq(M))}</div></div>`;
+    }).join('');
+
+    const discHTML=v.discTop?cardHTML(v.discTop,{mini:true}):'<span>กองทิ้ง</span>';
+    const limboHTML=v.limbo?`<div class="limbo">${cardHTML(v.limbo.id,{mini:true})}<span>${esc(v.P[v.limbo.by].name)} กำลังเล่น</span></div>`:'';
+    const waitHTML=v.waiting.length?`<div class="wait">⏳ รอการตัดสินใจของ ${v.waiting.map(i=>esc(v.P[i].name)).join(', ')}...</div>`:'';
+
+    const myParty=me.party.map(h=>{
+      const canRoll=legalCore(ctx,{a:'roll',uid:h.uid});
+      const fresh=!this.seen.has('p'+h.uid);this.seen.add('p'+h.uid);
+      return `<div class="pc${canRoll?' can':''}${fresh?' fresh-p':''}" onclick="UI.showCard('${h.id}',{uid:${h.uid},item:${h.item?`'${h.item}'`:'null'},used:${h.used}})">${cardHTML(h.id,{mini:true,item:h.item,used:h.used,cls:heroCls(h)})}</div>`;
+    }).join('')||'<div class="empty">ยังไม่มีขุนพลในทัพ — เล่นการ์ดขุนพลจากมือด้านล่าง</div>';
+
+    const maxAP=3+(hasM(me,'extraAP')?1:0);
+    let apHTML='<div class="ap" title="แต้มบารมี">';
+    for(let k=0;k<maxAP;k++)apHTML+=`<i class="${v.turn===v.seat&&k<v.ap?'on':''}"></i>`;
+    apHTML+='</div>';
+
+    const handHTML=v.hand.length?v.hand.map((c,hi)=>`<div class="hc" onclick="UI.showCard('${c}',{hi:${hi}})">${cardHTML(c)}</div>`).join(''):'<div class="empty">ไม่มีการ์ดในมือ</div>';
+
+    const vicHTML=v.winner!=null?`<div class="victory"><div class="vb"><div class="rays"></div>
+      <h1>${v.winner===v.seat?'🏆 คุณคือผู้พิชิต!':'🏆 จบการชิงชัย'}</h1>
+      <p style="font-size:1.15em;color:var(--gold2);margin:0">${esc(v.P[v.winner].name)} — ${esc(v.why)}</p>
+      <div class="vstats">${v.P.map(q=>`<div><b>${esc(q.name)}</b><span>👹 ${q.slain.length}/3 · สาย ${clsSet(q).size}/6 · ทัพ ${q.party.length}</span></div>`).join('')}</div>
+      <div class="mact">
+        ${Net.role==='host'?`<button class="btn" onclick="Net.start()">🔄 เล่นอีกครั้ง</button>`:Net.role==='guest'?`<span class="note">รอโฮสต์เริ่มเกมใหม่</span>`:`<button class="btn" onclick="UI.startSolo()">🔄 เล่นอีกครั้ง</button>`}
+        <button class="btn alt" onclick="UI.leaveGame()">🏠 กลับหน้าหลัก</button>
+      </div>
+    </div></div>`:'';
+
+    $('#app').innerHTML=`<div class="game">
+      <div class="topbar">
+        <div class="tt">ตำนานทัพหิมพานต์</div>
+        <div class="chip${v.turn===v.seat?' me':''}">${v.turn===v.seat?'ตาของคุณ':'ตา: '+esc(v.P[v.turn].name)}</div>
+        ${v.code?`<div class="chip room" onclick="UI.copyInvite('${esc(v.code)}')" title="คัดลอกลิงก์เชิญ">ห้อง ${esc(v.code)}</div>`:''}
+        <button class="ib" title="เป้าหมายชัยชนะ" onclick="UI.showObj()">🏆</button>
+        <button class="ib" title="บันทึกการรบ" onclick="UI.showLog()">📜</button>
+        <button class="ib" title="กติกา" onclick="UI.showRulesModal()">❓</button>
+        <button class="ib" title="เพลง" onclick="AU.toggleMusic();UI.renderGame()">${AU.music?'🎵':'🔇'}</button>
+        <button class="ib" title="ออกจากเกม" onclick="UI.confirmLeave()">🚪</button>
+      </div>
+      <div class="opps">${oppsHTML}</div>
+      <div class="board">
+        <div class="mons">${monsHTML}</div>
+        <div class="midrow">
+          <div class="pile" title="กองจั่ว"><b>${v.deck}</b><span>กองจั่ว</span></div>
+          ${limboHTML}
+          <div class="pile disc" onclick="UI.showDiscard()" title="ดูกองทิ้ง">${discHTML}<span class="n">${v.discN}</span></div>
+        </div>
+        ${waitHTML}
+        <div class="logline" onclick="UI.showLog()">${esc(v.log[v.log.length-1]||'')}</div>
+      </div>
+      <div class="mine${v.turn===v.seat?' act':''}">
+        <div class="mhead">
+          <b>${esc(me.name)}</b>
+          <span>👹${me.slain.length}/3</span>
+          <span>สาย ${clsSet(me).size}/6</span>
+          ${pipsHTML(me)}
+          ${me.protS?'<span title="กันชิงตัว">🛡️ชิง</span>':''}
+          ${me.protD?'<span title="กันทำลาย">🛡️ลาย</span>':''}
+        </div>
+        <div class="mrow">
+          <div class="pc" onclick="UI.showCard('${me.leader}')">${cardHTML(me.leader,{mini:true})}</div>
+          <div class="sep"></div>
+          ${myParty}
+        </div>
+      </div>
+      <div class="actbar">
+        ${apHTML}
+        <button class="btn sm" ${legalCore(ctx,{a:'draw'})?'':'disabled'} onclick="UI.sendAct({a:'draw'})">จั่ว (1)</button>
+        ${DEF[me.leader].fx==='thief'?`<button class="btn sm pur" ${legalCore(ctx,{a:'leader'})?'':'disabled'} onclick="UI.sendAct({a:'leader'})">ฉกการ์ด (1)</button>`:''}
+        <button class="btn sm alt" ${legalCore(ctx,{a:'redraw'})?'':'disabled'} onclick="UI.sendAct({a:'redraw'})">เปลี่ยนมือ (3)</button>
+        <div class="spacer"></div>
+        <button class="btn sm red" ${isTurn?'':'disabled'} onclick="UI.sendAct({a:'end'})">จบตา</button>
+      </div>
+      <div class="hand">${handHTML}</div>
+      ${vicHTML}
+    </div>`;
+  },
+
+  showCard(id,ctx={}){
+    AU.play('click');
+    const d=DEF[id];if(!d)return;
+    const v=this.V;
+    let actBtns='',extra='';
+    if(d.type==='monster'){
+      extra=`<div class="stat">เงื่อนไข: <b>${esc(monReq(d))}</b><br>ปราบสำเร็จ: <span class="ok">≥ ${d.slay}</span> · พ่ายแพ้: <span class="bad">≤ ${d.fail} (${esc(PEN[d.pen])})</span><br>รางวัลถาวร: ${esc(d.text)}</div>`;
+    }else if(d.type==='hero'){
+      extra=`<div class="stat">ทอยใช้พลัง: <b>≥ ${d.req}</b>${ctx.item?`<br>เครื่องรางที่สวม: <b>${esc(DEF[ctx.item].name)}</b> (${esc(DEF[ctx.item].text)})`:''}</div>`;
+    }
+    if(v&&this.scr==='game'){
+      const me=v.P[v.seat],isTurn=v.turn===v.seat&&v.winner==null&&v.act>0;
+      const c={isTurn,me,hand:v.hand,P:v.P,mons:v.mons,ap:v.ap,tb:v.tb,canDraw:v.deck+v.discN>0};
+      if(ctx.hi!=null&&legalCore(c,{a:'play',hi:ctx.hi}))
+        actBtns+=`<button class="btn" onclick="UI.sendAct({a:'play',hi:${ctx.hi}})">✨ เล่นการ์ดนี้ (1 แต้ม)</button>`;
+      if(ctx.uid!=null&&legalCore(c,{a:'roll',uid:ctx.uid}))
+        actBtns+=`<button class="btn" onclick="UI.sendAct({a:'roll',uid:${ctx.uid}})">🎲 ทอยใช้พลัง (1 แต้ม)</button>`;
+      if(ctx.mi!=null&&legalCore(c,{a:'atk',mi:ctx.mi}))
+        actBtns+=`<button class="btn red" onclick="UI.sendAct({a:'atk',mi:${ctx.mi}})">⚔️ โจมตีอสูร (2 แต้ม)</button>`;
+    }
+    $('#ov').innerHTML=`<div class="modal" onclick="if(event.target===this)$('#ov').innerHTML=''">
+      <div class="mbox">
+        <div class="detail">
+          ${cardHTML(id,{item:ctx.item,used:ctx.used})}
+          <div class="dinfo">
+            <h4>${esc(d.name)}</h4>
+            <div class="ty">${esc(typeLabel(d))}</div>
+            <p>${esc(d.text)}</p>
+            ${extra}
+            ${d.fl?`<p class="fl">“${esc(d.fl)}”</p>`:''}
+            <div class="mact" style="justify-content:flex-start">${actBtns}<button class="btn sm alt" onclick="$('#ov').innerHTML=''">ปิด</button></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  },
+
+  showOpp(seat){
+    const v=this.V;if(!v||!v.P[seat])return;
+    const q=v.P[seat];
+    const party=q.party.length?q.party.map(h=>`<div class="pk" onclick="UI.showCard('${h.id}',{item:${h.item?`'${h.item}'`:'null'},used:${h.used}})">${cardHTML(h.id,{mini:true,item:h.item,used:h.used,cls:heroCls(h)})}</div>`).join(''):'<span class="note">ยังไม่มีขุนพลในทัพ</span>';
+    const slain=q.slain.length?q.slain.map(m=>`<div class="pk" onclick="UI.showCard('${m}')">${cardHTML(m,{mini:true})}</div>`).join(''):'<span class="note">ยังไม่ปราบอสูร</span>';
+    $('#ov').innerHTML=`<div class="modal" onclick="if(event.target===this)$('#ov').innerHTML=''">
+      <div class="mbox">
+        <h3>${esc(q.name)} · มือ ${q.hand} ใบ · ครบ ${clsSet(q).size}/6 สาย</h3>
+        <div class="sub">แม่ทัพและขุนพลในทัพ</div>
+        <div class="picks"><div class="pk" onclick="UI.showCard('${q.leader}')">${cardHTML(q.leader,{mini:true})}</div>${party}</div>
+        <div class="sub">อสูรที่ปราบได้ (${q.slain.length}/3)</div>
+        <div class="picks">${slain}</div>
+        <div class="mact"><button class="btn sm alt" onclick="$('#ov').innerHTML=''">ปิด</button></div>
+      </div>
+    </div>`;
+  },
+
+  showDiscard(){
+    const v=this.V;if(!v)return;
+    const items=G?G.disc.slice().reverse():(v.discTop?[v.discTop]:[]);
+    $('#ov').innerHTML=`<div class="modal" onclick="if(event.target===this)$('#ov').innerHTML=''">
+      <div class="mbox">
+        <h3>กองทิ้ง (${v.discN} ใบ)</h3>
+        <div class="picks">${items.length?items.map(c=>`<div class="pk" onclick="UI.showCard('${c}')">${cardHTML(c,{mini:true})}</div>`).join(''):'<span class="note">กองทิ้งยังว่างอยู่</span>'}</div>
+        <div class="mact"><button class="btn sm alt" onclick="$('#ov').innerHTML=''">ปิด</button></div>
+      </div>
+    </div>`;
+  },
+
+  showObj(){
+    const v=this.V;if(!v)return;
+    const rows=v.P.map(q=>{
+      const cs=clsSet(q);
+      return `<tr><td style="text-align:left"><b>${esc(q.name)}</b></td><td>👹 ${q.slain.length}/3</td><td>${cs.size}/6</td><td>${CLS.map(c=>`<span style="color:${cs.has(c)?CL[c].c:'#ffffff28'}">◆</span>`).join(' ')}</td></tr>`;
+    }).join('');
+    $('#ov').innerHTML=`<div class="modal" onclick="if(event.target===this)$('#ov').innerHTML=''">
+      <div class="mbox">
+        <h3>🏆 ความคืบหน้าสู่ชัยชนะ</h3>
+        <div class="sub">ปราบอสูรครบ 3 ตน หรือ รวบรวมทัพครบทั้ง 6 สาย</div>
+        <table class="objt"><tr><th style="text-align:left">แม่ทัพ</th><th>อสูร</th><th>สาย</th><th>6 สาย</th></tr>${rows}</table>
+        <div class="mact"><button class="btn sm alt" onclick="$('#ov').innerHTML=''">ปิด</button></div>
+      </div>
+    </div>`;
+  },
+
+  showLog(){
+    const v=this.V;if(!v)return;
+    $('#ov').innerHTML=`<div class="modal" onclick="if(event.target===this)$('#ov').innerHTML=''">
+      <div class="mbox">
+        <h3>📜 บันทึกการรบ</h3>
+        <div class="logbox">${v.log.slice().reverse().map(l=>`<div>${esc(l)}</div>`).join('')}</div>
+        <div class="mact"><button class="btn sm alt" onclick="$('#ov').innerHTML=''">ปิด</button></div>
+      </div>
+    </div>`;
+  },
+
+  showRulesModal(){
+    $('#ov').innerHTML=`<div class="modal" onclick="if(event.target===this)$('#ov').innerHTML=''">
+      <div class="mbox"><h3>📖 กติกาตำนานทัพหิมพานต์</h3>${this.rulesHTML()}<div class="mact"><button class="btn sm alt" onclick="$('#ov').innerHTML=''">ปิด</button></div></div>
+    </div>`;
+  },
+
+  confirmLeave(){
+    $('#ov').innerHTML=`<div class="modal" onclick="if(event.target===this)$('#ov').innerHTML=''">
+      <div class="mbox" style="max-width:380px">
+        <h3>ออกจากศึกนี้?</h3>
+        <div class="sub">${Net.role==='host'?'คุณเป็นโฮสต์ หากออกห้องนี้จะจบลงสำหรับทุกคน':'ต้องการกลับสู่หน้าหลักหรือไม่'}</div>
+        <div class="mact">
+          <button class="btn alt" onclick="$('#ov').innerHTML=''">อยู่ต่อ</button>
+          <button class="btn red" onclick="UI.leaveGame()">ออกจากเกม</button>
+        </div>
+      </div>
+    </div>`;
+  },
+
+  leaveGame(){
+    if(G){G.dead=true;G=null}
+    Net.close();
+    this.V=null;this.closeAll();$('#dice').innerHTML='';
+    this.go('menu');
+  }
+};
+
+/* ============== BOOT ============== */
+(function boot(){
+  try{
+    const rm=new URLSearchParams(location.search).get('room');
+    if(rm&&/^[A-Za-z0-9]{5}$/.test(rm)){
+      UI.joinCode=rm.toUpperCase();
+      UI.go('online');
+      return;
+    }
+  }catch(e){}
+  UI.render();
+})();
+</script>
+</body>
+</html>
